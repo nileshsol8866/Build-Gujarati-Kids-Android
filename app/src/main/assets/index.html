@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#9b5de5" />
-  <title>ગુજરાતી રમત • Gujarati Letters &amp; Numbers Game</title>
+  <title>ગુજરાતી રમત • Learn Gujarati, ABCD &amp; 123</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/svg+xml" href="icon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -25,7 +25,7 @@
         <span class="brand-mascot" aria-hidden="true">🪁</span>
         <div class="brand-text">
           <h1>ગુજરાતી રમત</h1>
-          <p>Learn Gujarati Fonts &amp; Numbers!</p>
+          <p>Learn Gujarati, ABCD &amp; 123!</p>
         </div>
       </div>
 
@@ -66,13 +66,23 @@
         <span class="mode-emoji">🍎</span>
         <span class="mode-title">ગણો • Count</span>
       </button>
+      <button type="button" class="mode-btn" data-mode="math">
+        <span class="mode-emoji">➕</span>
+        <span class="mode-title">સરવાળા-બાદબાકી</span>
+      </button>
     </nav>
 
     <!-- Category Sub-navigation (shared across Learn, Trace, Pop Quiz) -->
     <div id="category-bar" class="category-bar" role="group" aria-label="Learning Category">
-      <button type="button" class="cat-btn active" data-category="numbers">૧૨૩ અંક • Numbers</button>
+      <button type="button" class="cat-btn active" data-category="numbers">૧૨૩ અંક • Gujarati 123</button>
       <button type="button" class="cat-btn" data-category="vowels">અઆઇ સ્વર • Vowels</button>
       <button type="button" class="cat-btn" data-category="consonants">કખગ કક્કો • Letters</button>
+      <button type="button" class="cat-btn eng" data-category="engNumbers">123 • English</button>
+      <button type="button" class="cat-btn eng" data-category="abcd">ABC • ABCD</button>
+      <button type="button" class="cat-btn fun" data-category="colors">🎨 રંગો • Colors</button>
+      <button type="button" class="cat-btn fun" data-category="animals">🦁 પ્રાણીઓ • Animals</button>
+      <button type="button" class="cat-btn fun" data-category="birds">🦚 પક્ષીઓ • Birds</button>
+      <button type="button" class="cat-btn fun" data-category="daily">🏠 વસ્તુઓ • Daily</button>
     </div>
 
     <!-- Main Stage -->
@@ -135,6 +145,10 @@
       <section id="view-quiz" class="mode-view" aria-labelledby="quiz-heading">
         <h2 id="quiz-heading" class="sr-only">Find and Pop Gujarati Character</h2>
         <div class="quiz-panel">
+          <div class="count-lang-bar" role="group" aria-label="Counting Number Language">
+            <button type="button" class="pill-btn active" data-count-lang="gu">૧૨૩ ગુજરાતી</button>
+            <button type="button" class="pill-btn" data-count-lang="en">123 English</button>
+          </div>
           <div class="quiz-prompt-box">
             <p class="quiz-instruction">આ અક્ષર શોધો અને ફોડો! • Find &amp; pop:</p>
             <div class="quiz-target-display">
@@ -156,6 +170,10 @@
       <section id="view-count" class="mode-view" aria-labelledby="count-heading">
         <h2 id="count-heading" class="sr-only">Count Objects and Pick Gujarati Number</h2>
         <div class="quiz-panel">
+          <div class="count-lang-bar" role="group" aria-label="Counting Number Language">
+            <button type="button" class="pill-btn active" data-count-lang="gu">૧૨૩ ગુજરાતી</button>
+            <button type="button" class="pill-btn" data-count-lang="en">123 English</button>
+          </div>
           <div class="quiz-prompt-box">
             <p class="quiz-instruction">કેટલા છે? ગણો અને સાચો અંક પસંદ કરો! • How many? Count &amp; tap!</p>
             <div id="count-items-tray" class="count-items-tray"></div>
@@ -163,6 +181,36 @@
 
           <div id="count-options" class="bubble-grid count-grid"></div>
           <div id="count-feedback" class="feedback-banner" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <!-- MODE 5: ADDITION & SUBTRACTION (MATH) -->
+      <section id="view-math" class="mode-view" aria-labelledby="math-heading">
+        <h2 id="math-heading" class="sr-only">Addition and Subtraction Game</h2>
+        <div class="quiz-panel">
+          <div class="math-controls-row">
+            <div class="count-lang-bar" role="group" aria-label="Math Operation">
+              <button type="button" class="pill-btn active" data-math-op="add">➕ સરવાળા</button>
+              <button type="button" class="pill-btn" data-math-op="sub">➖ બાદબાકી</button>
+              <button type="button" class="pill-btn" data-math-op="mix">🎲 મિક્સ</button>
+            </div>
+            <div class="count-lang-bar" role="group" aria-label="Math Number Style">
+              <button type="button" class="pill-btn active" data-math-lang="gu">૧૨૩ ગુજરાતી</button>
+              <button type="button" class="pill-btn" data-math-lang="en">123 English</button>
+            </div>
+          </div>
+
+          <div class="quiz-prompt-box">
+            <p id="math-instruction" class="quiz-instruction">ગણો અને જવાબ પસંદ કરો! • Solve the sum!</p>
+            <div id="math-visual" class="math-visual-box"></div>
+            <div class="math-equation-row">
+              <span id="math-equation" class="math-equation-text">૨ + ૩ = ?</span>
+              <button type="button" id="math-speak-btn" class="icon-btn large" title="Listen">🔊</button>
+            </div>
+          </div>
+
+          <div id="math-options" class="bubble-grid count-grid"></div>
+          <div id="math-feedback" class="feedback-banner" aria-live="polite"></div>
         </div>
       </section>
     </main>

@@ -37,13 +37,13 @@ body {
 
 /* Font style classes applied to body or spotlight modal */
 .font-sans-guj {
-  --gu-font: 'Noto Sans Gujarati', 'Nirmala UI', 'Shruti', sans-serif;
+  --gu-font: 'Noto Sans Gujarati', 'Segoe UI', 'Nirmala UI', 'Shruti', sans-serif;
 }
 .font-serif-guj {
   --gu-font: 'Noto Serif Gujarati', 'Shruti', Georgia, serif;
 }
 .font-playful-guj {
-  --gu-font: 'Baloo Bhai 2', 'Noto Sans Gujarati', 'Nirmala UI', sans-serif;
+  --gu-font: 'Fredoka', 'Baloo Bhai 2', 'Noto Sans Gujarati', 'Nirmala UI', sans-serif;
 }
 
 .sr-only {
@@ -213,8 +213,8 @@ body {
 /* Mode Nav */
 .mode-nav {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 12px;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 10px;
   margin-top: 16px;
 }
 
@@ -294,6 +294,122 @@ body {
   background: var(--blue);
   color: #ffffff;
   box-shadow: 0 4px 0 var(--blue-dark);
+}
+
+.cat-btn.eng.active {
+  background: var(--purple);
+  color: #ffffff;
+  box-shadow: 0 4px 0 var(--purple-dark);
+}
+
+.cat-btn.fun.active {
+  background: var(--mint-dark);
+  color: #ffffff;
+  box-shadow: 0 4px 0 #04805f;
+}
+
+.color-swatch-circle {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  border: 4px solid #ffffff;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.16);
+  margin: 4px auto 6px;
+}
+
+.color-swatch-circle.large {
+  width: 112px;
+  height: 112px;
+  border-width: 6px;
+}
+
+.color-swatch-circle.bubble {
+  width: 78px;
+  height: 78px;
+  margin: 0 auto;
+}
+
+.math-controls-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+
+.math-visual-box {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  max-width: 680px;
+  margin: 0 auto 14px;
+  background: #fff9ec;
+  border: 3px solid #ffe4a3;
+  border-radius: 24px;
+  padding: 16px 18px;
+}
+
+.math-group {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  background: #ffffff;
+  border-radius: 18px;
+  padding: 8px 12px;
+  box-shadow: 0 3px 0 #eed9a5;
+  font-size: 2rem;
+}
+
+.math-op-sign {
+  font-size: 2.2rem;
+  font-weight: 800;
+  color: var(--coral-dark);
+  padding: 0 4px;
+}
+
+.math-emoji-crossed {
+  position: relative;
+  opacity: 0.35;
+  filter: grayscale(40%);
+}
+
+.math-emoji-crossed::after {
+  content: '✕';
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--coral-dark);
+  font-size: 1.8rem;
+  font-weight: 800;
+}
+
+.math-equation-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  background: #f5f9ff;
+  border: 3px solid #d2e6ff;
+  border-radius: 22px;
+  padding: 10px 20px;
+}
+
+.math-equation-text {
+  font-family: var(--gu-font);
+  font-size: 2.5rem;
+  font-weight: 800;
+  color: var(--purple-dark);
+}
+
+.count-lang-bar {
+  display: inline-flex;
+  gap: 6px;
+  background: #f3f6fb;
+  padding: 5px;
+  border-radius: 999px;
+  margin-bottom: 14px;
 }
 
 /* Stage & Views */

@@ -12,6 +12,9 @@
     { name: 'Rainbow', value: 'rainbow' }
   ];
 
+  const PICTURE_CATEGORIES = new Set(['colors', 'animals', 'birds', 'daily']);
+  const MATH_EMOJIS = ['🍎', '🎈', '⭐', '🦋', '🌸', '🐥', '🍓', '🍬', '🍪'];
+
   const state = {
     mode: 'learn',
     category: 'numbers',
@@ -25,7 +28,12 @@
     quizLocked: false,
     countTarget: null,
     countLocked: false,
+    countLang: 'gu',
     countedIndices: new Set(),
+    mathOp: 'add',
+    mathLang: 'gu',
+    mathTarget: null,
+    mathLocked: false,
     voices: []
   };
 
@@ -70,6 +78,10 @@
   const countTrayEl = document.getElementById('count-items-tray');
   const countOptionsEl = document.getElementById('count-options');
   const countFeedbackEl = document.getElementById('count-feedback');
+  const mathVisualEl = document.getElementById('math-visual');
+  const mathEquationEl = document.getElementById('math-equation');
+  const mathOptionsEl = document.getElementById('math-options');
+  const mathFeedbackEl = document.getElementById('math-feedback');
 
   // Audio Context (lazy-created on user gesture)
   let audioCtx = null;
@@ -140,38 +152,67 @@
     window.speechSynthesis.onvoiceschanged = refreshVoices;
   }
 
-  function speakItem(item, speakWord = true) {
-    playPopSound();
-    if (!state.soundEnabled || !('speechSynthesis' in window)) return;
+  function speakText(text, preferGujarati = false) {
+    if (!state.soundEnabled || !('speechSynthesis' in window) || !text) return;
 
     try {
       window.speechSynthesis.cancel();
-      const guVoice = state.voices.find((v) => v.lang && v.lang.toLowerCase().startsWith('gu'));
       const utterance = new SpeechSynthesisUtterance();
       utterance.rate = 0.85;
       utterance.pitch = 1.1;
 
-      if (guVoice) {
-        utterance.voice = guVoice;
-        utterance.lang = guVoice.lang;
-        if (item.guName) {
-          utterance.text = item.guName;
-        } else {
-          utterance.text = speakWord ? `${item.char}. ${item.word}` : item.char;
-        }
-      } else {
-        // Friendly phonetic fallback when OS has no Gujarati TTS voice installed
-        utterance.lang = 'en-IN';
-        if (item.enName) {
-          utterance.text = `${item.roman}. ${item.enName}`;
-        } else {
-          utterance.text = speakWord ? `${item.roman}. ${item.wordRoman}` : item.roman;
+      if (preferGujarati) {
+        const guVoice = state.voices.find((v) => v.lang && v.lang.toLowerCase().startsWith('gu'));
+        if (guVoice) {
+          utterance.voice = guVoice;
+          utterance.lang = guVoice.lang;
+          utterance.text = text;
+          window.speechSynthesis.speak(utterance);
+          return;
         }
       }
 
+      const enVoice =
+        state.voices.find((v) => v.lang && v.lang.toLowerCase().startsWith('en-in')) ||
+        state.voices.find((v) => v.lang && v.lang.toLowerCase().startsWith('en'));
+      if (enVoice) utterance.voice = enVoice;
+      utterance.lang = enVoice ? enVoice.lang : 'en-US';
+      utterance.text = text;
       window.speechSynthesis.speak(utterance);
     } catch (_) {
       // Ignore speech errors silently
+    }
+  }
+
+  function speakItem(item, speakWord = true) {
+    playPopSound();
+    if (!state.soundEnabled || !('speechSynthesis' in window)) return;
+
+    if (item.kind === 'color' || item.kind === 'picture') {
+      const guVoice = state.voices.find((v) => v.lang && v.lang.toLowerCase().startsWith('gu'));
+      if (guVoice) {
+        speakText(item.guName, true);
+      } else {
+        speakText(`${item.enName}. ${item.roman}`, false);
+      }
+      return;
+    }
+
+    if (item.lang === 'en') {
+      const text = item.value !== undefined ? item.enName : (speakWord ? `${item.char} for ${item.word}` : item.char);
+      speakText(text, false);
+      return;
+    }
+
+    const guVoice = state.voices.find((v) => v.lang && v.lang.toLowerCase().startsWith('gu'));
+    if (guVoice) {
+      const guText = item.guName ? item.guName : (speakWord ? `${item.char}. ${item.word}` : item.char);
+      speakText(guText, true);
+    } else {
+      const fallbackText = item.enName
+        ? `${item.roman}. ${item.enName}`
+        : (speakWord ? `${item.roman}. ${item.wordRoman}` : item.roman);
+      speakText(fallbackText, false);
     }
   }
 
@@ -266,12 +307,12 @@
 
   function getFontFamilyString(fontId) {
     if (fontId === 'sans') {
-      return "'Noto Sans Gujarati', 'Nirmala UI', 'Shruti', sans-serif";
+      return "'Noto Sans Gujarati', 'Segoe UI', 'Nirmala UI', 'Shruti', sans-serif";
     }
     if (fontId === 'serif') {
       return "'Noto Serif Gujarati', 'Shruti', Georgia, serif";
     }
-    return "'Baloo Bhai 2', 'Noto Sans Gujarati', 'Nirmala UI', sans-serif";
+    return "'Fredoka', 'Baloo Bhai 2', 'Noto Sans Gujarati', 'Nirmala UI', sans-serif";
   }
 
   function shuffleArray(arr) {
@@ -320,13 +361,24 @@
       view.classList.toggle('active', view.id === `view-${mode}`);
     });
 
-    // Count mode only uses numbers, so hide category bar there
-    categoryBarEl.classList.toggle('hidden', mode === 'count');
+    // Count & Math modes don't use the category bar; Trace hides picture-only categories
+    categoryBarEl.classList.toggle('hidden', mode === 'count' || mode === 'math');
+
+    document.querySelectorAll('.cat-btn').forEach((btn) => {
+      const isPic = PICTURE_CATEGORIES.has(btn.dataset.category);
+      btn.style.display = mode === 'trace' && isPic ? 'none' : '';
+    });
+
+    if (mode === 'trace' && PICTURE_CATEGORIES.has(state.category)) {
+      setCategory('numbers');
+      return;
+    }
 
     if (mode === 'learn') renderLearnGrid();
     if (mode === 'trace') renderTraceBoard();
     if (mode === 'quiz') startQuizRound();
     if (mode === 'count') startCountRound();
+    if (mode === 'math') startMathRound();
   }
 
   function setCategory(category) {
@@ -352,15 +404,36 @@
       card.className = 'learn-card';
       card.style.background = item.color;
 
-      const labelText = item.guName || item.word;
-      const romanText = item.value !== undefined ? `${item.roman} (${item.value})` : `${item.roman} • ${item.wordRoman}`;
+      if (item.kind === 'color') {
+        card.innerHTML = `
+          <span class="color-swatch-circle" style="background:${item.swatch}"></span>
+          <span class="learn-card-label">${item.guName}</span>
+          <span class="learn-card-roman">${item.enName} • ${item.roman}</span>
+        `;
+      } else if (item.kind === 'picture') {
+        card.innerHTML = `
+          <span class="learn-card-char">${item.char}</span>
+          <span class="learn-card-label">${item.guName}</span>
+          <span class="learn-card-roman">${item.enName} • ${item.roman}</span>
+        `;
+      } else {
+        let labelText;
+        let romanText;
+        if (item.lang === 'en') {
+          labelText = item.value !== undefined ? item.enName : item.word;
+          romanText = item.value !== undefined ? `${item.guName} (${item.value})` : item.guWord;
+        } else {
+          labelText = item.guName || item.word;
+          romanText = item.value !== undefined ? `${item.roman} (${item.value})` : `${item.roman} • ${item.wordRoman}`;
+        }
 
-      card.innerHTML = `
-        <span class="learn-card-char">${item.char}</span>
-        <span class="learn-card-emoji">${item.emoji}</span>
-        <span class="learn-card-label">${labelText}</span>
-        <span class="learn-card-roman">${romanText}</span>
-      `;
+        card.innerHTML = `
+          <span class="learn-card-char">${item.char}</span>
+          <span class="learn-card-emoji">${item.emoji}</span>
+          <span class="learn-card-label">${labelText}</span>
+          <span class="learn-card-roman">${romanText}</span>
+        `;
+      }
 
       card.addEventListener('click', () => {
         openSpotlight(idx);
@@ -375,14 +448,44 @@
     const item = items[state.modalIndex];
 
     setModalFont(state.font);
-    modalCharEl.textContent = item.char;
-    modalEmojiEl.textContent = item.emoji;
+    modalTraceBtn.style.display = item.kind === 'color' || item.kind === 'picture' ? 'none' : '';
 
-    if (item.value !== undefined) {
+    if (item.kind === 'color') {
+      modalCharEl.innerHTML = `<div class="color-swatch-circle large" style="background:${item.swatch}"></div>`;
+      modalEmojiEl.textContent = item.char;
+      modalGuWordEl.textContent = item.guName;
+      modalRomanWordEl.textContent = `${item.enName} • ${item.roman}`;
+      modalCountDotsEl.hidden = true;
+      modalCountDotsEl.innerHTML = '';
+    } else if (item.kind === 'picture') {
+      modalCharEl.textContent = item.char;
+      modalEmojiEl.textContent = '';
+      modalGuWordEl.textContent = item.guName;
+      modalRomanWordEl.textContent = `${item.enName} • ${item.roman}`;
+      modalCountDotsEl.hidden = true;
+      modalCountDotsEl.innerHTML = '';
+    } else if (item.lang === 'en') {
+      modalCharEl.textContent = item.char;
+      modalEmojiEl.textContent = item.emoji;
+      if (item.value !== undefined) {
+        modalGuWordEl.textContent = `${item.enName} • ${item.guName}`;
+        modalRomanWordEl.textContent = `Number ${item.value}`;
+        renderModalCountingDots(item);
+      } else {
+        modalGuWordEl.textContent = `${item.char} for ${item.word}`;
+        modalRomanWordEl.textContent = `${item.guWord} (${item.word})`;
+        modalCountDotsEl.hidden = true;
+        modalCountDotsEl.innerHTML = '';
+      }
+    } else if (item.value !== undefined) {
+      modalCharEl.textContent = item.char;
+      modalEmojiEl.textContent = item.emoji;
       modalGuWordEl.textContent = item.guName;
       modalRomanWordEl.textContent = `${item.roman} • ${item.enName} (${item.value})`;
       renderModalCountingDots(item);
     } else {
+      modalCharEl.textContent = item.char;
+      modalEmojiEl.textContent = item.emoji;
       modalGuWordEl.textContent = item.word;
       modalRomanWordEl.textContent = `${item.roman} • ${item.wordRoman} (${item.enWord})`;
       modalCountDotsEl.hidden = true;
@@ -415,7 +518,8 @@
           dotBtn.classList.add('tapped');
           tappedCount += 1;
           playCountNote(tappedCount - 1);
-          dotBtn.textContent = `${item.emoji} ${DATA.numbers[tappedCount].char}`;
+          const countLabel = item.lang === 'en' ? tappedCount : DATA.numbers[tappedCount].char;
+          dotBtn.textContent = `${item.emoji} ${countLabel}`;
           if (tappedCount === item.value) {
             playSuccessMelody();
           }
@@ -463,7 +567,15 @@
     const item = items[state.traceIndex];
 
     traceEmojiEl.textContent = item.emoji;
-    if (item.value !== undefined) {
+    if (item.lang === 'en') {
+      if (item.value !== undefined) {
+        traceRomanEl.textContent = `${item.enName} (${item.value})`;
+        traceWordEl.textContent = `${item.char} • ${item.guName}`;
+      } else {
+        traceRomanEl.textContent = `${item.char} for ${item.word}`;
+        traceWordEl.textContent = `${item.word} • ${item.guWord}`;
+      }
+    } else if (item.value !== undefined) {
       traceRomanEl.textContent = `${item.roman} (${item.value})`;
       traceWordEl.textContent = `${item.char} • ${item.guName}`;
     } else {
@@ -641,13 +753,32 @@
     const choices = shuffleArray(shuffled.slice(0, Math.min(4, shuffled.length)));
     state.quizTarget = target;
 
-    quizEmojiEl.textContent = target.emoji;
-    if (target.value !== undefined) {
-      quizHintMainEl.textContent = `${target.roman} (${target.value})`;
-      quizHintSubEl.textContent = `${target.guName} • ${target.enName}`;
+    if (target.kind === 'color') {
+      quizEmojiEl.textContent = '🎨';
+      quizHintMainEl.textContent = `${target.guName} • ${target.enName}`;
+      quizHintSubEl.textContent = `રંગ ઓળખો (${target.roman})`;
+    } else if (target.kind === 'picture') {
+      const catIcon = state.category === 'birds' ? '🦜' : state.category === 'daily' ? '🏠' : '🐾';
+      quizEmojiEl.textContent = catIcon;
+      quizHintMainEl.textContent = target.guName;
+      quizHintSubEl.textContent = `${target.enName} (${target.roman})`;
     } else {
-      quizHintMainEl.textContent = target.roman;
-      quizHintSubEl.textContent = `${target.wordRoman} • ${target.enWord}`;
+      quizEmojiEl.textContent = target.emoji;
+      if (target.lang === 'en') {
+        if (target.value !== undefined) {
+          quizHintMainEl.textContent = `${target.enName} (${target.value})`;
+          quizHintSubEl.textContent = target.guName;
+        } else {
+          quizHintMainEl.textContent = target.word;
+          quizHintSubEl.textContent = target.guWord;
+        }
+      } else if (target.value !== undefined) {
+        quizHintMainEl.textContent = `${target.roman} (${target.value})`;
+        quizHintSubEl.textContent = `${target.guName} • ${target.enName}`;
+      } else {
+        quizHintMainEl.textContent = target.roman;
+        quizHintSubEl.textContent = `${target.wordRoman} • ${target.enWord}`;
+      }
     }
 
     quizOptionsEl.innerHTML = '';
@@ -656,7 +787,12 @@
       btn.type = 'button';
       btn.className = 'bubble-card';
       btn.style.background = choice.color;
-      btn.textContent = choice.char;
+      if (choice.kind === 'color') {
+        btn.innerHTML = `<div class="color-swatch-circle bubble" style="background:${choice.swatch}"></div>`;
+        btn.setAttribute('aria-label', `${choice.enName} color`);
+      } else {
+        btn.textContent = choice.char;
+      }
       btn.addEventListener('click', () => handleQuizChoice(btn, choice));
       quizOptionsEl.appendChild(btn);
     });
@@ -667,7 +803,7 @@
   function handleQuizChoice(btn, choice) {
     if (state.quizLocked) return;
 
-    if (choice.char === state.quizTarget.char) {
+    if (choice.char === state.quizTarget.char && choice.guName === state.quizTarget.guName) {
       state.quizLocked = true;
       btn.classList.add('correct');
       quizFeedbackEl.classList.remove('oops');
@@ -690,7 +826,8 @@
 
   // MODE 4: COUNT & MATCH
   function startCountRound() {
-    const countableNumbers = DATA.numbers.filter((n) => n.value >= 1 && n.value <= 10);
+    const numSource = state.countLang === 'en' ? DATA.engNumbers : DATA.numbers;
+    const countableNumbers = numSource.filter((n) => n.value >= 1 && n.value <= 10);
     const shuffled = shuffleArray(countableNumbers);
     const target = shuffled[0];
     const choices = shuffleArray(shuffled.slice(0, 4));
@@ -715,7 +852,7 @@
           itemBtn.classList.add('counted');
           const badge = document.createElement('span');
           badge.className = 'count-badge';
-          badge.textContent = DATA.numbers[countNum].char;
+          badge.textContent = state.countLang === 'en' ? String(countNum) : DATA.numbers[countNum].char;
           itemBtn.appendChild(badge);
           playCountNote(countNum - 1);
         }
@@ -742,7 +879,10 @@
       state.countLocked = true;
       btn.classList.add('correct');
       countFeedbackEl.classList.remove('oops');
-      countFeedbackEl.textContent = `સાચું! ${state.countTarget.char} (${state.countTarget.guName}) 🌟`;
+      countFeedbackEl.textContent =
+        state.countLang === 'en'
+          ? `Awesome! ${state.countTarget.char} (${state.countTarget.enName}) 🌟`
+          : `સાચું! ${state.countTarget.char} (${state.countTarget.guName}) 🌟`;
       playSuccessMelody();
       launchConfetti(55);
       addStars(1);
@@ -756,6 +896,131 @@
       btn.classList.add('wiggle');
       countFeedbackEl.classList.add('oops');
       countFeedbackEl.textContent = 'ગણો અને ફરી પ્રયાસ કરો! 👆 Count & try again!';
+      playBoopSound();
+    }
+  }
+
+  // MODE 5: ADDITION & SUBTRACTION (MATH)
+  function formatMathDigit(val) {
+    if (state.mathLang === 'en') return String(val);
+    const numObj = DATA.numbers[val];
+    return numObj ? numObj.char : String(val);
+  }
+
+  function speakMathProblem(problem) {
+    if (!problem) return;
+    const opWordEn = problem.op === 'add' ? 'plus' : 'minus';
+    const opWordGu = problem.op === 'add' ? 'વત્તા' : 'ઓછા';
+    const guVoice = state.voices.find((v) => v.lang && v.lang.toLowerCase().startsWith('gu'));
+    if (state.mathLang === 'gu' && guVoice) {
+      speakText(`${DATA.numbers[problem.a].guName} ${opWordGu} ${DATA.numbers[problem.b].guName}`, true);
+    } else {
+      speakText(`${problem.a} ${opWordEn} ${problem.b}`, false);
+    }
+  }
+
+  function startMathRound() {
+    state.mathLocked = false;
+    mathFeedbackEl.textContent = '';
+    mathFeedbackEl.classList.remove('oops');
+
+    const op =
+      state.mathOp === 'mix' ? (Math.random() < 0.5 ? 'add' : 'sub') : state.mathOp;
+    const emoji = MATH_EMOJIS[Math.floor(Math.random() * MATH_EMOJIS.length)];
+
+    let a;
+    let b;
+    let ans;
+    if (op === 'add') {
+      a = 1 + Math.floor(Math.random() * 5);
+      b = 1 + Math.floor(Math.random() * 5);
+      ans = a + b;
+    } else {
+      a = 2 + Math.floor(Math.random() * 9);
+      b = 1 + Math.floor(Math.random() * (a - 1));
+      ans = a - b;
+    }
+
+    state.mathTarget = { op, a, b, ans, emoji };
+
+    // Render visual emoji helper
+    mathVisualEl.innerHTML = '';
+    if (op === 'add') {
+      const g1 = document.createElement('div');
+      g1.className = 'math-group';
+      for (let i = 0; i < a; i++) {
+        const s = document.createElement('span');
+        s.textContent = emoji;
+        g1.appendChild(s);
+      }
+      const sign = document.createElement('span');
+      sign.className = 'math-op-sign';
+      sign.textContent = '+';
+      const g2 = document.createElement('div');
+      g2.className = 'math-group';
+      for (let i = 0; i < b; i++) {
+        const s = document.createElement('span');
+        s.textContent = emoji;
+        g2.appendChild(s);
+      }
+      mathVisualEl.append(g1, sign, g2);
+      mathEquationEl.textContent = `${formatMathDigit(a)} + ${formatMathDigit(b)} = ?`;
+    } else {
+      const g = document.createElement('div');
+      g.className = 'math-group';
+      for (let i = 0; i < a; i++) {
+        const s = document.createElement('span');
+        s.textContent = emoji;
+        if (i >= ans) s.className = 'math-emoji-crossed';
+        g.appendChild(s);
+      }
+      mathVisualEl.appendChild(g);
+      mathEquationEl.textContent = `${formatMathDigit(a)} − ${formatMathDigit(b)} = ?`;
+    }
+
+    // Build 4 distinct answer choices (0..10)
+    const pool = shuffleArray([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].filter((n) => n !== ans));
+    const choiceValues = shuffleArray([ans, pool[0], pool[1], pool[2]]);
+    const numSource = state.mathLang === 'en' ? DATA.engNumbers : DATA.numbers;
+
+    mathOptionsEl.innerHTML = '';
+    choiceValues.forEach((val) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'bubble-card';
+      btn.style.background = (numSource[val] && numSource[val].color) || '#FFDAC1';
+      btn.textContent = formatMathDigit(val);
+      btn.addEventListener('click', () => handleMathChoice(btn, val));
+      mathOptionsEl.appendChild(btn);
+    });
+
+    playPopSound();
+    speakMathProblem(state.mathTarget);
+  }
+
+  function handleMathChoice(btn, val) {
+    if (state.mathLocked) return;
+
+    if (val === state.mathTarget.ans) {
+      state.mathLocked = true;
+      btn.classList.add('correct');
+      const { a, b, op, ans } = state.mathTarget;
+      const sym = op === 'add' ? '+' : '−';
+      mathEquationEl.textContent = `${formatMathDigit(a)} ${sym} ${formatMathDigit(b)} = ${formatMathDigit(ans)}`;
+      mathFeedbackEl.classList.remove('oops');
+      mathFeedbackEl.textContent = `શાબાશ! 🎉 ${formatMathDigit(ans)} સાચો જવાબ!`;
+      playSuccessMelody();
+      launchConfetti(55);
+      addStars(1);
+      setTimeout(() => {
+        if (state.mode === 'math') startMathRound();
+      }, 1350);
+    } else {
+      btn.classList.remove('wiggle');
+      void btn.offsetWidth;
+      btn.classList.add('wiggle');
+      mathFeedbackEl.classList.add('oops');
+      mathFeedbackEl.textContent = 'ફરી ગણો અને પ્રયાસ કરો! 💪 Try again!';
       playBoopSound();
     }
   }
@@ -787,6 +1052,44 @@
       playPopSound();
       setCategory(btn.dataset.category);
     });
+  });
+
+  document.querySelectorAll('[data-count-lang]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.countLang = btn.dataset.countLang;
+      document.querySelectorAll('[data-count-lang]').forEach((b) => {
+        b.classList.toggle('active', b.dataset.countLang === state.countLang);
+      });
+      playPopSound();
+      startCountRound();
+    });
+  });
+
+  document.querySelectorAll('[data-math-op]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.mathOp = btn.dataset.mathOp;
+      document.querySelectorAll('[data-math-op]').forEach((b) => {
+        b.classList.toggle('active', b.dataset.mathOp === state.mathOp);
+      });
+      playPopSound();
+      startMathRound();
+    });
+  });
+
+  document.querySelectorAll('[data-math-lang]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.mathLang = btn.dataset.mathLang;
+      document.querySelectorAll('[data-math-lang]').forEach((b) => {
+        b.classList.toggle('active', b.dataset.mathLang === state.mathLang);
+      });
+      playPopSound();
+      startMathRound();
+    });
+  });
+
+  document.getElementById('math-speak-btn').addEventListener('click', () => {
+    playPopSound();
+    speakMathProblem(state.mathTarget);
   });
 
   soundToggleBtn.addEventListener('click', () => {

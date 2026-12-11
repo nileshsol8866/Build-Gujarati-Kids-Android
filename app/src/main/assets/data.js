@@ -70,5 +70,106 @@ window.GUJARATI_DATA = {
     { char: 'ળ', roman: 'La', word: 'ફળ', wordRoman: 'Phal', enWord: 'Fruit', emoji: '🍇', color: '#E0BBE4' },
     { char: 'ક્ષ', roman: 'Ksha', word: 'ક્ષત્રિય', wordRoman: 'Kshatriya', enWord: 'Shield', emoji: '🛡️', color: '#FFDAC1' },
     { char: 'જ્ઞ', roman: 'Gna', word: 'જ્ઞાન', wordRoman: 'Gnaan', enWord: 'Book', emoji: '📖', color: '#B5EAD7' }
+  ],
+
+  engNumbers: [
+    { char: '0', value: 0, lang: 'en', roman: 'Zero', guName: 'શૂન્ય', enName: 'Zero', emoji: '🫧', color: '#FF9AA2' },
+    { char: '1', value: 1, lang: 'en', roman: 'One', guName: 'એક', enName: 'One', emoji: '🍎', color: '#FFB7B2' },
+    { char: '2', value: 2, lang: 'en', roman: 'Two', guName: 'બે', enName: 'Two', emoji: '🎈', color: '#FFDAC1' },
+    { char: '3', value: 3, lang: 'en', roman: 'Three', guName: 'ત્રણ', enName: 'Three', emoji: '⭐', color: '#E2F0CB' },
+    { char: '4', value: 4, lang: 'en', roman: 'Four', guName: 'ચાર', enName: 'Four', emoji: '🦋', color: '#B5EAD7' },
+    { char: '5', value: 5, lang: 'en', roman: 'Five', guName: 'પાંચ', enName: 'Five', emoji: '🌸', color: '#C7CEEA' },
+    { char: '6', value: 6, lang: 'en', roman: 'Six', guName: 'છ', enName: 'Six', emoji: '🐥', color: '#FFD6A5' },
+    { char: '7', value: 7, lang: 'en', roman: 'Seven', guName: 'સાત', enName: 'Seven', emoji: '🍓', color: '#FDFFB6' },
+    { char: '8', value: 8, lang: 'en', roman: 'Eight', guName: 'આઠ', enName: 'Eight', emoji: '🍬', color: '#CAFFBF' },
+    { char: '9', value: 9, lang: 'en', roman: 'Nine', guName: 'નવ', enName: 'Nine', emoji: '🐝', color: '#9BF6FF' },
+    { char: '10', value: 10, lang: 'en', roman: 'Ten', guName: 'દસ', enName: 'Ten', emoji: '🍪', color: '#BDB2FF' }
+  ],
+
+  abcd: [
+    { char: 'A', lang: 'en', roman: 'A', word: 'Apple', guWord: 'સફરજન', emoji: '🍎', color: '#FFADAD' },
+    { char: 'B', lang: 'en', roman: 'B', word: 'Ball', guWord: 'દડો', emoji: '⚽', color: '#FFD6A5' },
+    { char: 'C', lang: 'en', roman: 'C', word: 'Cat', guWord: 'બિલાડી', emoji: '🐱', color: '#FDFFB6' },
+    { char: 'D', lang: 'en', roman: 'D', word: 'Dog', guWord: 'કૂતરો', emoji: '🐶', color: '#CAFFBF' },
+    { char: 'E', lang: 'en', roman: 'E', word: 'Elephant', guWord: 'હાથી', emoji: '🐘', color: '#9BF6FF' },
+    { char: 'F', lang: 'en', roman: 'F', word: 'Fish', guWord: 'માછલી', emoji: '🐟', color: '#A0C4FF' },
+    { char: 'G', lang: 'en', roman: 'G', word: 'Grapes', guWord: 'દ્રાક્ષ', emoji: '🍇', color: '#BDB2FF' },
+    { char: 'H', lang: 'en', roman: 'H', word: 'House', guWord: 'ઘર', emoji: '🏠', color: '#FFC6FF' },
+    { char: 'I', lang: 'en', roman: 'I', word: 'Ice Cream', guWord: 'આઈસ્ક્રીમ', emoji: '🍦', color: '#FFCAD4' },
+    { char: 'J', lang: 'en', roman: 'J', word: 'Juice', guWord: 'જ્યુસ', emoji: '🧃', color: '#FFDAC1' },
+    { char: 'K', lang: 'en', roman: 'K', word: 'Kite', guWord: 'પતંગ', emoji: '🪁', color: '#E2F0CB' },
+    { char: 'L', lang: 'en', roman: 'L', word: 'Lion', guWord: 'સિંહ', emoji: '🦁', color: '#FFE066' },
+    { char: 'M', lang: 'en', roman: 'M', word: 'Mango', guWord: 'કેરી', emoji: '🥭', color: '#FFB7B2' },
+    { char: 'N', lang: 'en', roman: 'N', word: 'Nest', guWord: 'માળો', emoji: '🪺', color: '#D8E2DC' },
+    { char: 'O', lang: 'en', roman: 'O', word: 'Orange', guWord: 'નારંગી', emoji: '🍊', color: '#FFD6A5' },
+    { char: 'P', lang: 'en', roman: 'P', word: 'Parrot', guWord: 'પોપટ', emoji: '🦜', color: '#B5EAD7' },
+    { char: 'Q', lang: 'en', roman: 'Q', word: 'Queen', guWord: 'રાણી', emoji: '👑', color: '#F7D6E0' },
+    { char: 'R', lang: 'en', roman: 'R', word: 'Rabbit', guWord: 'સસલું', emoji: '🐰', color: '#CDDAFD' },
+    { char: 'S', lang: 'en', roman: 'S', word: 'Sun', guWord: 'સૂર્ય', emoji: '☀️', color: '#FFF3B0' },
+    { char: 'T', lang: 'en', roman: 'T', word: 'Train', guWord: 'રેલગાડી', emoji: '🚂', color: '#A9DEF9' },
+    { char: 'U', lang: 'en', roman: 'U', word: 'Umbrella', guWord: 'છત્રી', emoji: '☂️', color: '#E0BBE4' },
+    { char: 'V', lang: 'en', roman: 'V', word: 'Van', guWord: 'વાન', emoji: '🚐', color: '#BEE1E6' },
+    { char: 'W', lang: 'en', roman: 'W', word: 'Watch', guWord: 'ઘડિયાળ', emoji: '⌚', color: '#FFE5D9' },
+    { char: 'X', lang: 'en', roman: 'X', word: 'Xylophone', guWord: 'ઝાયલોફોન', emoji: '🎶', color: '#C7CEEA' },
+    { char: 'Y', lang: 'en', roman: 'Y', word: 'Yo-yo', guWord: 'યો-યો', emoji: '🪀', color: '#FDE2E4' },
+    { char: 'Z', lang: 'en', roman: 'Z', word: 'Zebra', guWord: 'ઝીબ્રા', emoji: '🦓', color: '#E2ECE9' }
+  ],
+
+  colors: [
+    { char: '❤️', swatch: '#ef4444', kind: 'color', guName: 'લાલ', roman: 'Laal', enName: 'Red', color: '#FFE5E5' },
+    { char: '💙', swatch: '#3b82f6', kind: 'color', guName: 'વાદળી', roman: 'Vadali', enName: 'Blue', color: '#E5F0FF' },
+    { char: '💚', swatch: '#22c55e', kind: 'color', guName: 'લીલો', roman: 'Lilo', enName: 'Green', color: '#E6FAEE' },
+    { char: '💛', swatch: '#eab308', kind: 'color', guName: 'પીળો', roman: 'Pilo', enName: 'Yellow', color: '#FFFBE0' },
+    { char: '🧡', swatch: '#f97316', kind: 'color', guName: 'કેસરી', roman: 'Kesari', enName: 'Orange', color: '#FFF0E5' },
+    { char: '💜', swatch: '#a855f7', kind: 'color', guName: 'જાંબલી', roman: 'Jambli', enName: 'Purple', color: '#F5E8FF' },
+    { char: '🩷', swatch: '#ec4899', kind: 'color', guName: 'ગુલાબી', roman: 'Gulabi', enName: 'Pink', color: '#FFE8F4' },
+    { char: '🖤', swatch: '#1f2937', kind: 'color', guName: 'કાળો', roman: 'Kalo', enName: 'Black', color: '#ECEEF2' },
+    { char: '🤍', swatch: '#ffffff', kind: 'color', guName: 'સફેદ', roman: 'Safed', enName: 'White', color: '#F4F7FB' },
+    { char: '🤎', swatch: '#92400e', kind: 'color', guName: 'કથ્થઈ', roman: 'Kaththai', enName: 'Brown', color: '#F6EDE6' }
+  ],
+
+  animals: [
+    { char: '🦁', kind: 'picture', guName: 'સિંહ', roman: 'Sinh', enName: 'Lion', color: '#FFE8B3' },
+    { char: '🐘', kind: 'picture', guName: 'હાથી', roman: 'Hathi', enName: 'Elephant', color: '#DCE8FF' },
+    { char: '🐯', kind: 'picture', guName: 'વાઘ', roman: 'Vagh', enName: 'Tiger', color: '#FFD8B8' },
+    { char: '🐄', kind: 'picture', guName: 'ગાય', roman: 'Gaay', enName: 'Cow', color: '#E8F5E9' },
+    { char: '🐶', kind: 'picture', guName: 'કૂતરો', roman: 'Kutro', enName: 'Dog', color: '#FFF3D6' },
+    { char: '🐱', kind: 'picture', guName: 'બિલાડી', roman: 'Biladi', enName: 'Cat', color: '#FFE4EC' },
+    { char: '🐒', kind: 'picture', guName: 'વાંદરો', roman: 'Vandro', enName: 'Monkey', color: '#F5E2D3' },
+    { char: '🐰', kind: 'picture', guName: 'સસલું', roman: 'Saslu', enName: 'Rabbit', color: '#FCE4EC' },
+    { char: '🐴', kind: 'picture', guName: 'ઘોડો', roman: 'Ghodo', enName: 'Horse', color: '#EFE2D8' },
+    { char: '🐪', kind: 'picture', guName: 'ઊંટ', roman: 'Unt', enName: 'Camel', color: '#FFF0C2' },
+    { char: '🐐', kind: 'picture', guName: 'બકરી', roman: 'Bakri', enName: 'Goat', color: '#E2ECE9' },
+    { char: '🐻', kind: 'picture', guName: 'રીંછ', roman: 'Rinchh', enName: 'Bear', color: '#EAD8CE' }
+  ],
+
+  birds: [
+    { char: '🦚', kind: 'picture', guName: 'મોર', roman: 'Mor', enName: 'Peacock', color: '#D6F5EE' },
+    { char: '🦜', kind: 'picture', guName: 'પોપટ', roman: 'Popat', enName: 'Parrot', color: '#DCFAD8' },
+    { char: '🐦', kind: 'picture', guName: 'ચકલી', roman: 'Chakli', enName: 'Sparrow', color: '#E3F2FD' },
+    { char: '🕊️', kind: 'picture', guName: 'કબૂતર', roman: 'Kabutar', enName: 'Pigeon', color: '#EEF2F7' },
+    { char: '🦆', kind: 'picture', guName: 'બતક', roman: 'Batak', enName: 'Duck', color: '#FFF7CC' },
+    { char: '🐔', kind: 'picture', guName: 'મરઘી', roman: 'Marghi', enName: 'Hen', color: '#FFE5D9' },
+    { char: '🦉', kind: 'picture', guName: 'ઘુવડ', roman: 'Ghuvad', enName: 'Owl', color: '#EFE3D8' },
+    { char: '🦢', kind: 'picture', guName: 'હંસ', roman: 'Hans', enName: 'Swan', color: '#E8F7FF' },
+    { char: '🦅', kind: 'picture', guName: 'ગરુડ', roman: 'Garud', enName: 'Eagle', color: '#F3E8DF' },
+    { char: '🐦‍⬛', kind: 'picture', guName: 'કાગડો', roman: 'Kagdo', enName: 'Crow', color: '#E4E7EC' }
+  ],
+
+  daily: [
+    { char: '🏠', kind: 'picture', guName: 'ઘર', roman: 'Ghar', enName: 'House', color: '#FFE8DC' },
+    { char: '🛏️', kind: 'picture', guName: 'પલંગ', roman: 'Palang', enName: 'Bed', color: '#E8ECFF' },
+    { char: '🪑', kind: 'picture', guName: 'ખુરશી', roman: 'Khurshi', enName: 'Chair', color: '#F5E6D8' },
+    { char: '📖', kind: 'picture', guName: 'પુસ્તક', roman: 'Pustak', enName: 'Book', color: '#E0F7EE' },
+    { char: '✏️', kind: 'picture', guName: 'પેન્સિલ', roman: 'Pencil', enName: 'Pencil', color: '#FFF6CC' },
+    { char: '🥛', kind: 'picture', guName: 'દૂધ', roman: 'Doodh', enName: 'Milk', color: '#EFF6FF' },
+    { char: '🥄', kind: 'picture', guName: 'ચમચી', roman: 'Chamchi', enName: 'Spoon', color: '#EDF2F7' },
+    { char: '🧼', kind: 'picture', guName: 'સાબુ', roman: 'Sabu', enName: 'Soap', color: '#FFE6F2' },
+    { char: '⏰', kind: 'picture', guName: 'ઘડિયાળ', roman: 'Ghadiyal', enName: 'Clock', color: '#FFE5E5' },
+    { char: '☂️', kind: 'picture', guName: 'છત્રી', roman: 'Chhatri', enName: 'Umbrella', color: '#EFE3FF' },
+    { char: '👓', kind: 'picture', guName: 'ચશ્મા', roman: 'Chashma', enName: 'Glasses', color: '#E0F2FE' },
+    { char: '👟', kind: 'picture', guName: 'જૂતા', roman: 'Juta', enName: 'Shoes', color: '#DCFCE7' },
+    { char: '📱', kind: 'picture', guName: 'ફોન', roman: 'Phone', enName: 'Phone', color: '#E5E7EB' },
+    { char: '🪥', kind: 'picture', guName: 'બ્રશ', roman: 'Brush', enName: 'Toothbrush', color: '#CCFBF1' }
   ]
 };
