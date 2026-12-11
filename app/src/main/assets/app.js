@@ -42,6 +42,9 @@
   const starJarEl = document.querySelector('.star-jar');
   const soundToggleBtn = document.getElementById('sound-toggle');
   const categoryBarEl = document.getElementById('category-bar');
+  const catMenuToggleBtn = document.getElementById('cat-menu-toggle');
+  const catCurrentLabelEl = document.getElementById('cat-current-label');
+  const catPillsWrapEl = document.getElementById('cat-pills-wrap');
   const cardGridEl = document.getElementById('card-grid');
 
   // Modal Elements
@@ -152,8 +155,27 @@
     window.speechSynthesis.onvoiceschanged = refreshVoices;
   }
 
-  function speakText(text, preferGujarati = false) {
-    if (!state.soundEnabled || !('speechSynthesis' in window) || !text) return;
+  function hasNativeTts() {
+    return Boolean(window.AndroidTTS && typeof window.AndroidTTS.speak === 'function');
+  }
+
+  function speakText(text, preferGujarati = false, fallbackText = '') {
+    if (!state.soundEnabled || !text) return;
+
+    if (hasNativeTts()) {
+      try {
+        window.AndroidTTS.speak(
+          String(text),
+          preferGujarati ? 'gu-IN' : 'en-IN',
+          String(fallbackText || text)
+        );
+      } catch (_) {
+        // Ignore bridge errors silently
+      }
+      return;
+    }
+
+    if (!('speechSynthesis' in window)) return;
 
     try {
       window.speechSynthesis.cancel();
@@ -177,7 +199,7 @@
         state.voices.find((v) => v.lang && v.lang.toLowerCase().startsWith('en'));
       if (enVoice) utterance.voice = enVoice;
       utterance.lang = enVoice ? enVoice.lang : 'en-US';
-      utterance.text = text;
+      utterance.text = fallbackText || text;
       window.speechSynthesis.speak(utterance);
     } catch (_) {
       // Ignore speech errors silently
@@ -186,34 +208,25 @@
 
   function speakItem(item, speakWord = true) {
     playPopSound();
-    if (!state.soundEnabled || !('speechSynthesis' in window)) return;
+    if (!state.soundEnabled) return;
+    if (!hasNativeTts() && !('speechSynthesis' in window)) return;
 
     if (item.kind === 'color' || item.kind === 'picture') {
-      const guVoice = state.voices.find((v) => v.lang && v.lang.toLowerCase().startsWith('gu'));
-      if (guVoice) {
-        speakText(item.guName, true);
-      } else {
-        speakText(`${item.enName}. ${item.roman}`, false);
-      }
+      speakText(item.guName, true, `${item.enName}. ${item.roman}`);
       return;
     }
 
     if (item.lang === 'en') {
-      const text = item.value !== undefined ? item.enName : (speakWord ? `${item.char} for ${item.word}` : item.char);
-      speakText(text, false);
+      const enText = item.value !== undefined ? item.enName : (speakWord ? `${item.char} for ${item.word}` : item.char);
+      speakText(enText, false, enText);
       return;
     }
 
-    const guVoice = state.voices.find((v) => v.lang && v.lang.toLowerCase().startsWith('gu'));
-    if (guVoice) {
-      const guText = item.guName ? item.guName : (speakWord ? `${item.char}. ${item.word}` : item.char);
-      speakText(guText, true);
-    } else {
-      const fallbackText = item.enName
-        ? `${item.roman}. ${item.enName}`
-        : (speakWord ? `${item.roman}. ${item.wordRoman}` : item.roman);
-      speakText(fallbackText, false);
-    }
+    const guText = item.guName ? item.guName : (speakWord ? `${item.char}. ${item.word}` : item.char);
+    const fallbackText = item.enName
+      ? `${item.roman}. ${item.enName}`
+      : (speakWord ? `${item.roman}. ${item.wordRoman}` : item.roman);
+    speakText(guText, true, fallbackText);
   }
 
   // Stars & Confetti
@@ -351,9 +364,19 @@
     });
   }
 
+  function toggleCategoryMenu(forceOpen) {
+    if (!catPillsWrapEl || !catMenuToggleBtn) return;
+    const isOpen = typeof forceOpen === 'boolean' ? forceOpen : !catPillsWrapEl.classList.contains('open');
+    catPillsWrapEl.classList.toggle('open', isOpen);
+    catMenuToggleBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    const badge = catMenuToggleBtn.querySelector('.cat-toggle-badge');
+    if (badge) badge.textContent = isOpen ? '✕ બંધ કરો ▴' : '☰ બદલો ▾';
+  }
+
   // Mode & Category Switching
   function setMode(mode) {
     state.mode = mode;
+    toggleCategoryMenu(false);
     document.querySelectorAll('.mode-btn').forEach((btn) => {
       btn.classList.toggle('active', btn.dataset.mode === mode);
     });
@@ -361,8 +384,8 @@
       view.classList.toggle('active', view.id === `view-${mode}`);
     });
 
-    // Count & Math modes don't use the category bar; Trace hides picture-only categories
-    categoryBarEl.classList.toggle('hidden', mode === 'count' || mode === 'math');
+    // Count, Math & Games modes don't use the category bar; Trace hides picture-only categories
+    categoryBarEl.classList.toggle('hidden', mode === 'count' || mode === 'math' || mode === 'games');
 
     document.querySelectorAll('.cat-btn').forEach((btn) => {
       const isPic = PICTURE_CATEGORIES.has(btn.dataset.category);
@@ -379,14 +402,20 @@
     if (mode === 'quiz') startQuizRound();
     if (mode === 'count') startCountRound();
     if (mode === 'math') startMathRound();
+    if (mode === 'games' && window.KIDS_GAMES) window.KIDS_GAMES.onEnterGamesMode();
   }
 
   function setCategory(category) {
     state.category = category;
     state.traceIndex = 0;
     document.querySelectorAll('.cat-btn').forEach((btn) => {
-      btn.classList.toggle('active', btn.dataset.category === category);
+      const isMatch = btn.dataset.category === category;
+      btn.classList.toggle('active', isMatch);
+      if (isMatch && catCurrentLabelEl) {
+        catCurrentLabelEl.textContent = btn.textContent;
+      }
     });
+    toggleCategoryMenu(false);
 
     if (state.mode === 'learn') renderLearnGrid();
     if (state.mode === 'trace') renderTraceBoard();
@@ -911,12 +940,9 @@
     if (!problem) return;
     const opWordEn = problem.op === 'add' ? 'plus' : 'minus';
     const opWordGu = problem.op === 'add' ? 'વત્તા' : 'ઓછા';
-    const guVoice = state.voices.find((v) => v.lang && v.lang.toLowerCase().startsWith('gu'));
-    if (state.mathLang === 'gu' && guVoice) {
-      speakText(`${DATA.numbers[problem.a].guName} ${opWordGu} ${DATA.numbers[problem.b].guName}`, true);
-    } else {
-      speakText(`${problem.a} ${opWordEn} ${problem.b}`, false);
-    }
+    const enText = `${problem.a} ${opWordEn} ${problem.b}`;
+    const guText = `${DATA.numbers[problem.a].guName} ${opWordGu} ${DATA.numbers[problem.b].guName}`;
+    speakText(state.mathLang === 'gu' ? guText : enText, state.mathLang === 'gu', enText);
   }
 
   function startMathRound() {
@@ -1047,6 +1073,20 @@
     });
   });
 
+  if (catMenuToggleBtn) {
+    catMenuToggleBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      playPopSound();
+      toggleCategoryMenu();
+    });
+  }
+
+  document.addEventListener('click', (e) => {
+    if (categoryBarEl && !categoryBarEl.contains(e.target)) {
+      toggleCategoryMenu(false);
+    }
+  });
+
   document.querySelectorAll('.cat-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
       playPopSound();
@@ -1095,7 +1135,16 @@
   soundToggleBtn.addEventListener('click', () => {
     state.soundEnabled = !state.soundEnabled;
     soundToggleBtn.textContent = state.soundEnabled ? '🔊' : '🔇';
-    if (state.soundEnabled) playPopSound();
+    if (state.soundEnabled) {
+      playPopSound();
+    } else {
+      if (window.AndroidTTS && typeof window.AndroidTTS.stop === 'function') {
+        try { window.AndroidTTS.stop(); } catch (_) {}
+      }
+      if ('speechSynthesis' in window) {
+        try { window.speechSynthesis.cancel(); } catch (_) {}
+      }
+    }
   });
 
   // Modal controls
@@ -1153,6 +1202,17 @@
       closeSpotlight();
     }
   });
+
+  // Expose shared audio/confetti/stars helpers to board games module
+  window.GAME_HOST = {
+    playPopSound,
+    playSuccessMelody,
+    playBoopSound,
+    playCountNote,
+    launchConfetti,
+    addStars,
+    speakText
+  };
 
   // Initialize App
   loadStars();
