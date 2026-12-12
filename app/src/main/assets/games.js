@@ -37,14 +37,36 @@
     return (gameState.playersMode === 'bot2' || gameState.playersMode === 'bot4') && color !== 'red';
   }
 
+  function isEnglish() {
+    return host().getAppLang && host().getAppLang() === 'en';
+  }
+
+  function gt(gu, en) {
+    return isEnglish() ? en : gu;
+  }
+
+  function fmtBoardNum(n) {
+    return isEnglish() ? String(n) : toGujNum(n);
+  }
+
+  function speakDice(roll) {
+    if (!host().speakText) return;
+    if (isEnglish()) {
+      host().speakText(String(roll), false, String(roll));
+    } else {
+      host().speakText(toGujNum(roll), true, String(roll));
+    }
+  }
+
   function formatPlayerLabel(color) {
     const m = PLAYER_META[color];
     if (isBotPlayer(color)) {
-      return `🤖 ${m.guName} (Bot)`;
+      return isEnglish() ? `🤖 ${m.enName} (Bot)` : `🤖 ${m.guName} (Bot)`;
     }
-    return gameState.playersMode === 'bot2' && color === 'red'
-      ? '🔴 તમારો વારો • Your Turn'
-      : `${m.emoji} ${m.guName}નો વારો • ${m.enName} Turn`;
+    if (gameState.playersMode === 'bot2' && color === 'red') {
+      return gt('🔴 તમારો વારો', '🔴 Your Turn');
+    }
+    return isEnglish() ? `${m.emoji} ${m.enName} Turn` : `${m.emoji} ${m.guName}નો વારો`;
   }
 
   // =========================================================
@@ -233,7 +255,7 @@
 
         const numEl = document.createElement('span');
         numEl.className = 'snake-cell-num';
-        numEl.textContent = n === 36 ? `${toGujNum(n)} 🏆` : toGujNum(n);
+        numEl.textContent = n === 36 ? `${fmtBoardNum(n)} 🏆` : fmtBoardNum(n);
         cell.appendChild(numEl);
 
         const tokensEl = document.createElement('div');
@@ -259,8 +281,8 @@
       const m = PLAYER_META[sl.winner];
       snakeTurnEl.className = `turn-pill ${sl.winner}`;
       snakeTurnEl.textContent = isBotPlayer(sl.winner)
-        ? `🤖 ${m.guName} જીત્યું! ફરી રમો!`
-        : `${m.emoji} ${m.guName} જીતી ગયું! 🏆 Winner!`;
+        ? gt(`🤖 ${m.guName} જીત્યું! ફરી રમો!`, `🤖 ${m.enName} Bot Wins!`)
+        : gt(`${m.emoji} ${m.guName} જીતી ગયું! 🏆`, `${m.emoji} ${m.enName} Wins! 🏆`);
       snakeRollBtn.disabled = true;
       return;
     }
@@ -278,7 +300,7 @@
     sl.busy = false;
     sl.winner = null;
     snakeDice.reset();
-    snakeStatusEl.textContent = 'રમત શરૂ કરવા પાસો ફેંકો! • Tap Roll to play!';
+    snakeStatusEl.textContent = gt('રમત શરૂ કરવા પાસો ફેંકો!', 'Tap Roll to start playing!');
     buildSnakeBoardSvg();
     renderSnakeBoard();
   }
@@ -291,21 +313,25 @@
     updateSnakeTurnUI();
 
     const roll = 1 + Math.floor(Math.random() * 6);
-    snakeStatusEl.textContent = `${PLAYER_META[player].emoji} પાસો ફરી રહ્યો છે...`;
+    snakeStatusEl.textContent = `${PLAYER_META[player].emoji} ${gt('પાસો ફરી રહ્યો છે...', 'Rolling dice...')}`;
 
     snakeDice.rollTo(roll, sid, () => {
-      host().speakText && host().speakText(toGujNum(roll), true, String(roll));
+      speakDice(roll);
       const curPos = sl.positions[player];
       const targetPos = curPos + roll;
 
       if (targetPos > 36) {
-        snakeStatusEl.textContent = `${PLAYER_META[player].emoji} ${toGujNum(roll)} (${roll}) આવ્યા! ૩૬ માટે ${toGujNum(36 - curPos)} જોઈએ.`;
+        snakeStatusEl.textContent = isEnglish()
+          ? `${PLAYER_META[player].emoji} Rolled ${roll}! Need ${36 - curPos} to reach 36.`
+          : `${PLAYER_META[player].emoji} ${toGujNum(roll)} આવ્યા! ૩૬ માટે ${toGujNum(36 - curPos)} જોઈએ.`;
         host().playBoopSound && host().playBoopSound();
         finishSnakeTurn(sid, false);
         return;
       }
 
-      snakeStatusEl.textContent = `${PLAYER_META[player].emoji} ${toGujNum(roll)} (${roll}) આવ્યા!`;
+      snakeStatusEl.textContent = isEnglish()
+        ? `${PLAYER_META[player].emoji} Rolled ${roll}!`
+        : `${PLAYER_META[player].emoji} ${toGujNum(roll)} આવ્યા!`;
       stepSnakeToken(sid, player, curPos, targetPos, roll);
     });
   }
@@ -323,7 +349,9 @@
     const pos = sl.positions[player];
     if (SL_LADDERS[pos]) {
       const dest = SL_LADDERS[pos];
-      snakeStatusEl.textContent = `🪜 વાહ! સીડી ચડીને ${toGujNum(dest)} પર! • Ladder up!`;
+      snakeStatusEl.textContent = isEnglish()
+        ? `🪜 Yay! Ladder up to ${dest}!`
+        : `🪜 વાહ! સીડી ચડીને ${toGujNum(dest)} પર!`;
       host().playSuccessMelody && host().playSuccessMelody();
       setTimeout(() => {
         if (sid !== gameState.sessionId) return;
@@ -336,7 +364,9 @@
 
     if (SL_SNAKES[pos]) {
       const dest = SL_SNAKES[pos];
-      snakeStatusEl.textContent = `🐍 અરે! સાપ કરડ્યો — ${toGujNum(dest)} પર! • Snake slide!`;
+      snakeStatusEl.textContent = isEnglish()
+        ? `🐍 Oops! Snake slide to ${dest}!`
+        : `🐍 અરે! સાપ કરડ્યો — ${toGujNum(dest)} પર!`;
       host().playBoopSound && host().playBoopSound();
       setTimeout(() => {
         if (sid !== gameState.sessionId) return;
@@ -350,7 +380,7 @@
     if (pos === 36) {
       sl.winner = player;
       sl.busy = false;
-      snakeStatusEl.textContent = '🎉 અભિનંદન! રમત જીતી લીધી! • Winner!';
+      snakeStatusEl.textContent = gt('🎉 અભિનંદન! રમત જીતી લીધી!', '🎉 Congratulations! You win!');
       host().playSuccessMelody && host().playSuccessMelody();
       host().launchConfetti && host().launchConfetti(80);
       if (!isBotPlayer(player)) {
@@ -369,7 +399,7 @@
     if (!bonusRoll) {
       sl.turnIdx = (sl.turnIdx + 1) % players.length;
     } else {
-      snakeStatusEl.textContent += ' 🎉 ૬ આવ્યા — ફરી વારો!';
+      snakeStatusEl.textContent += gt(' 🎉 ૬ આવ્યા — ફરી વારો!', ' 🎉 Rolled 6 — Roll again!');
     }
     sl.busy = false;
     updateSnakeTurnUI();
@@ -554,8 +584,8 @@
       const m = PLAYER_META[ludo.winner];
       ludoTurnEl.className = `turn-pill ${ludo.winner}`;
       ludoTurnEl.textContent = isBotPlayer(ludo.winner)
-        ? `🤖 ${m.guName} જીત્યું! ફરી રમો!`
-        : `${m.emoji} ${m.guName} લુડો જીત્યું! 👑 Winner!`;
+        ? gt(`🤖 ${m.guName} જીત્યું! ફરી રમો!`, `🤖 ${m.enName} Bot Wins!`)
+        : gt(`${m.emoji} ${m.guName} લુડો જીત્યું! 👑`, `${m.emoji} ${m.enName} Wins Ludo! 👑`);
       ludoRollBtn.disabled = true;
       return;
     }
@@ -575,7 +605,7 @@
     ludo.busy = false;
     ludo.winner = null;
     ludoDice.reset();
-    ludoStatusEl.textContent = '૧ કે ૬ આવે એટલે ગોટી બહાર નીકળશે! • Roll 1 or 6 to start!';
+    ludoStatusEl.textContent = gt('૧ કે ૬ આવે એટલે ગોટી બહાર નીકળશે!', 'Roll 1 or 6 to bring a token out!');
     renderLudoBoard();
   }
 
@@ -587,30 +617,36 @@
     updateLudoTurnUI();
 
     const roll = 1 + Math.floor(Math.random() * 6);
-    ludoStatusEl.textContent = `${PLAYER_META[cur].emoji} પાસો ફરી રહ્યો છે...`;
+    ludoStatusEl.textContent = `${PLAYER_META[cur].emoji} ${gt('પાસો ફરી રહ્યો છે...', 'Rolling dice...')}`;
 
     ludoDice.rollTo(roll, sid, () => {
       ludo.roll = roll;
       ludo.busy = false;
-      host().speakText && host().speakText(toGujNum(roll), true, String(roll));
+      speakDice(roll);
 
       const movable = getMovableLudoIndices(cur, roll);
       if (movable.length === 0) {
-        ludoStatusEl.textContent = `${PLAYER_META[cur].emoji} ${toGujNum(roll)} (${roll}) આવ્યા — કોઈ ચાલ નથી!`;
+        ludoStatusEl.textContent = isEnglish()
+          ? `${PLAYER_META[cur].emoji} Rolled ${roll} — No moves!`
+          : `${PLAYER_META[cur].emoji} ${toGujNum(roll)} આવ્યા — કોઈ ચાલ નથી!`;
         host().playBoopSound && host().playBoopSound();
         setTimeout(() => switchLudoTurn(sid, false), 850);
         return;
       }
 
       if (isBotPlayer(cur)) {
-        ludoStatusEl.textContent = `🤖 ${PLAYER_META[cur].guName}ને ${toGujNum(roll)} (${roll}) આવ્યા!`;
+        ludoStatusEl.textContent = isEnglish()
+          ? `🤖 ${PLAYER_META[cur].enName} rolled ${roll}!`
+          : `🤖 ${PLAYER_META[cur].guName}ને ${toGujNum(roll)} આવ્યા!`;
         const chosen = pickBotLudoMove(cur, movable, roll);
         setTimeout(() => {
           if (sid === gameState.sessionId) moveLudoToken(cur, chosen);
         }, 600);
       } else {
         ludo.waitingForMove = true;
-        ludoStatusEl.textContent = `${PLAYER_META[cur].emoji} ${toGujNum(roll)} (${roll}) આવ્યા — ચમકતી ગોટી પર ટચ કરો! 👆`;
+        ludoStatusEl.textContent = isEnglish()
+          ? `${PLAYER_META[cur].emoji} Rolled ${roll} — Tap a glowing token! 👆`
+          : `${PLAYER_META[cur].emoji} ${toGujNum(roll)} આવ્યા — ચમકતી ગોટી પર ટચ કરો! 👆`;
         renderLudoBoard();
       }
     });
@@ -664,15 +700,15 @@
 
     if (nextP === 29) {
       host().playSuccessMelody && host().playSuccessMelody();
-      ludoStatusEl.textContent = `${PLAYER_META[color].emoji} વાહ! એક ગોટી ઘરે પહોંચી ગઈ! 👑`;
+      ludoStatusEl.textContent = `${PLAYER_META[color].emoji} ${gt('વાહ! એક ગોટી ઘરે પહોંચી ગઈ! 👑', 'Yay! Token reached Home! 👑')}`;
     } else if (captured) {
       host().playSuccessMelody && host().playSuccessMelody();
-      ludoStatusEl.textContent = `${PLAYER_META[color].emoji} 💥 ગોટી કપાઈ! બોનસ ચાન્સ!`;
+      ludoStatusEl.textContent = `${PLAYER_META[color].emoji} ${gt('💥 ગોટી કપાઈ! બોનસ ચાન્સ!', '💥 Captured! Bonus roll!')}`;
     }
 
     if (ludo.tokens[color][0] === 29 && ludo.tokens[color][1] === 29) {
       ludo.winner = color;
-      ludoStatusEl.textContent = '🎉 અભિનંદન! લુડો જીતી લીધી! • Winner!';
+      ludoStatusEl.textContent = gt('🎉 અભિનંદન! લુડો જીતી લીધી!', '🎉 Congratulations! Ludo Winner!');
       host().playSuccessMelody && host().playSuccessMelody();
       host().launchConfetti && host().launchConfetti(85);
       if (!isBotPlayer(color)) {
@@ -693,7 +729,7 @@
     if (!bonusRoll) {
       ludo.turnIdx = (ludo.turnIdx + 1) % players.length;
     } else {
-      ludoStatusEl.textContent = '🎉 બોનસ ચાન્સ! ફરી પાસો ફેંકો!';
+      ludoStatusEl.textContent = gt('🎉 બોનસ ચાન્સ! ફરી પાસો ફેંકો!', '🎉 Bonus Turn! Roll again!');
     }
     ludo.roll = null;
     updateLudoTurnUI();
@@ -779,22 +815,22 @@
         tttTurnEl.className = `turn-pill ${winner === 'X' ? 'red' : 'blue'}`;
         tttTurnEl.textContent =
           winner === 'X'
-            ? '❌ તમે જીતી ગયા! 🏆 You Win!'
+            ? gt('❌ તમે જીતી ગયા! 🏆', '❌ You Win! 🏆')
             : bot
-            ? '🤖 કમ્પ્યુટર જીત્યું! ફરી રમો!'
-            : '⭕ જીતી ગયું! 🏆 O Wins!';
+            ? gt('🤖 કમ્પ્યુટર જીત્યું! ફરી રમો!', '🤖 Computer Wins!')
+            : gt('⭕ જીતી ગયું! 🏆', '⭕ Wins! 🏆');
       } else {
         tttTurnEl.className = 'turn-pill yellow';
-        tttTurnEl.textContent = '🤝 મેચ ટાઇ થઈ! • Draw!';
+        tttTurnEl.textContent = gt('🤝 મેચ ટાઇ થઈ!', '🤝 Match Draw!');
       }
       return;
     }
 
     tttTurnEl.className = `turn-pill ${ttt.turn === 'X' ? 'red' : 'blue'}`;
     if (ttt.turn === 'X') {
-      tttTurnEl.textContent = bot ? '❌ તમારો વારો • Your Turn' : '❌ X નો વારો • X Turn';
+      tttTurnEl.textContent = bot ? gt('❌ તમારો વારો', '❌ Your Turn') : gt('❌ X નો વારો', '❌ X Turn');
     } else {
-      tttTurnEl.textContent = bot ? '🤖 કમ્પ્યુટરનો વારો...' : '⭕ O નો વારો • O Turn';
+      tttTurnEl.textContent = bot ? gt('🤖 કમ્પ્યુટરનો વારો...', '🤖 Computer Turn...') : gt('⭕ O નો વારો', '⭕ O Turn');
     }
   }
 
@@ -805,7 +841,7 @@
     ttt.winLine = null;
     ttt.finished = false;
     ttt.busy = false;
-    tttStatusEl.textContent = 'ખાનામાં ટચ કરીને ❌ મૂકો! • Tap a square!';
+    tttStatusEl.textContent = gt('ખાનામાં ટચ કરીને ❌ મૂકો!', 'Tap a square to place ❌!');
     renderTttBoard();
   }
 
@@ -822,7 +858,7 @@
       ttt.winLine = winLine;
       ttt.finished = true;
       ttt.scores[mark] += 1;
-      tttStatusEl.textContent = mark === 'X' ? '🎉 શાબાશ! ❌ જીતી ગયું!' : '🎉 ⭕ જીતી ગયું!';
+      tttStatusEl.textContent = mark === 'X' ? gt('🎉 શાબાશ! ❌ જીતી ગયું!', '🎉 Yay! ❌ Wins!') : gt('🎉 ⭕ જીતી ગયું!', '🎉 ⭕ Wins!');
       host().playSuccessMelody && host().playSuccessMelody();
       host().launchConfetti && host().launchConfetti(65);
       if (mark === 'X' || !isTttBotMode()) {
@@ -835,14 +871,14 @@
     if (ttt.cells.every((c) => c !== null)) {
       ttt.finished = true;
       ttt.scores.draw += 1;
-      tttStatusEl.textContent = '🤝 બંને સરખા! ફરી રમો! • Tie!';
+      tttStatusEl.textContent = gt('🤝 બંને સરખા! ફરી રમો!', '🤝 It is a tie! Play again!');
       host().playPopSound && host().playPopSound();
       renderTttBoard();
       return;
     }
 
     ttt.turn = mark === 'X' ? 'O' : 'X';
-    tttStatusEl.textContent = ttt.turn === 'X' ? '❌ મૂકો! • Place X!' : '⭕ મૂકો! • Place O!';
+    tttStatusEl.textContent = ttt.turn === 'X' ? gt('❌ મૂકો!', 'Place ❌!') : gt('⭕ મૂકો!', 'Place ⭕!');
     renderTttBoard();
 
     if (isTttBotMode() && ttt.turn === 'O') {
@@ -969,6 +1005,20 @@
         renderLudoBoard();
       } else {
         renderTttBoard();
+      }
+    },
+    onLanguageChange: function () {
+      renderSnakeBoard();
+      renderLudoBoard();
+      renderTttBoard();
+      if (!sl.winner && !sl.busy) {
+        snakeStatusEl.textContent = gt('રમત શરૂ કરવા પાસો ફેંકો!', 'Tap Roll to start playing!');
+      }
+      if (!ludo.winner && !ludo.busy && !ludo.waitingForMove) {
+        ludoStatusEl.textContent = gt('૧ કે ૬ આવે એટલે ગોટી બહાર નીકળશે!', 'Roll 1 or 6 to bring a token out!');
+      }
+      if (!ttt.finished) {
+        tttStatusEl.textContent = gt('ખાનામાં ટચ કરીને ❌ મૂકો!', 'Tap a square to place ❌!');
       }
     }
   };

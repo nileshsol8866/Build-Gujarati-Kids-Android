@@ -123,13 +123,24 @@ body {
   gap: 10px;
 }
 
-.font-switcher {
+.font-switcher,
+.lang-switcher {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   background: #f3f6fb;
   padding: 5px 8px;
   border-radius: 999px;
+}
+
+.lang-switcher .pill-btn.active {
+  background: var(--blue);
+  box-shadow: 0 3px 0 var(--blue-dark);
+}
+
+.star-goal {
+  font-size: 0.85rem;
+  opacity: 0.78;
 }
 
 .control-label {
@@ -1049,11 +1060,17 @@ body {
     gap: 6px;
   }
 
+  .lang-switcher {
+    padding: 4px 5px;
+    gap: 2px;
+  }
+
   .font-switcher {
-    flex: 1 1 auto;
+    flex: 1 1 100%;
+    order: 3;
     justify-content: center;
     padding: 4px 6px;
-    gap: 3px;
+    gap: 4px;
   }
 
   .control-label {
@@ -1061,13 +1078,14 @@ body {
   }
 
   .pill-btn {
-    font-size: 0.84rem;
+    font-size: 0.82rem;
     padding: 5px 9px;
   }
 
   .star-jar {
     padding: 5px 10px;
-    font-size: 0.98rem;
+    font-size: 0.95rem;
+    gap: 4px;
   }
 
   .icon-btn {
@@ -1699,4 +1717,83 @@ body {
   background: #80ed99 !important;
   box-shadow: 0 5px 0 #38b000;
   animation: popScale 0.35s ease;
+}
+
+/* 100-Point Games Lock Screen */
+.quiz-panel[hidden] {
+  display: none !important;
+}
+
+.lock-panel {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 28px 20px;
+}
+
+.lock-icon-badge {
+  font-size: 3.6rem;
+  margin-bottom: 8px;
+  animation: floaty 2.8s ease-in-out infinite;
+}
+
+.lock-title {
+  margin: 0 0 8px;
+  font-family: var(--gu-font);
+  font-size: 1.5rem;
+  color: var(--purple-dark);
+}
+
+.lock-subtitle {
+  margin: 0 auto 18px;
+  max-width: 440px;
+  font-family: var(--gu-font);
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+  line-height: 1.45;
+}
+
+.lock-progress-wrap {
+  max-width: 380px;
+  margin: 0 auto 16px;
+}
+
+.lock-progress-bar {
+  height: 22px;
+  background: #eef3fa;
+  border-radius: 999px;
+  border: 2px solid #d5e4f2;
+  overflow: hidden;
+}
+
+.lock-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #ff9f1c, #06d6a0);
+  border-radius: 999px;
+  transition: width 0.35s ease;
+}
+
+.lock-progress-label {
+  margin-top: 6px;
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: var(--ink);
+}
+
+.lock-earn-tips {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 18px;
+  font-family: var(--gu-font);
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: #058c68;
+}
+
+.lock-shortcuts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
 }

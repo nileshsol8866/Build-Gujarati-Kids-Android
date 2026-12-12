@@ -14,12 +14,134 @@
 
   const PICTURE_CATEGORIES = new Set(['colors', 'animals', 'birds', 'daily']);
   const MATH_EMOJIS = ['🍎', '🎈', '⭐', '🦋', '🌸', '🐥', '🍓', '🍬', '🍪'];
+  const GAMES_UNLOCK_POINTS = 100;
+
+  const I18N = {
+    gu: {
+      brand_title: 'ગુજરાતી રમત',
+      brand_subtitle: 'ગુજરાતી, ABCD, 123 અને રમતો શીખો!',
+      font_label: 'ફોન્ટ:',
+      font_sans: 'સરળ',
+      font_serif: 'પુસ્તક',
+      font_playful: 'રમતિયાળ',
+      tab_learn: 'શીખો',
+      tab_trace: 'લખો',
+      tab_quiz: 'ફોડો',
+      tab_count: 'ગણો',
+      tab_math: 'ગણિત',
+      tab_games: 'રમતો',
+      cat_numbers: '૧૨૩ અંક (ગુજરાતી)',
+      cat_vowels: 'અઆઇ સ્વર',
+      cat_consonants: 'કખગ કક્કો',
+      cat_engNumbers: '123 અંક (English)',
+      cat_abcd: 'ABC • ABCD',
+      cat_colors: '🎨 રંગો',
+      cat_animals: '🦁 પ્રાણીઓ',
+      cat_birds: '🦚 પક્ષીઓ',
+      cat_daily: '🏠 વસ્તુઓ',
+      menu_open: '☰ બદલો ▾',
+      menu_close: '✕ બંધ કરો ▴',
+      btn_listen: '🔊 સાંભળો',
+      btn_speak: '🔊 સાંભળો',
+      btn_trace: '✏️ લખો',
+      btn_prev: '⬅️ પાછળ',
+      btn_next: 'આગળ ➡️',
+      btn_clear: '🧹 સાફ કરો',
+      btn_done: '⭐ થઈ ગયું!',
+      trace_crayon: 'રંગ પસંદ કરો:',
+      trace_hint: 'આંગળી કે માઉસથી અક્ષર પર ચલાવો!',
+      quiz_instruction: 'આ ઓળખો અને ટચ કરો!',
+      count_instruction: 'કેટલા છે? ગણો અને સાચો અંક પસંદ કરો!',
+      math_add: '➕ સરવાળા',
+      math_sub: '➖ બાદબાકી',
+      math_mix: '🎲 મિક્સ',
+      math_instruction: 'ગણો અને જવાબ પસંદ કરો!',
+      awesome: 'શાબાશ! 🎉 +10 ⭐',
+      try_again: 'ફરી પ્રયાસ કરો! 💪',
+      count_try_again: 'ગણો અને ફરી પ્રયાસ કરો! 👆',
+      math_try_again: 'ફરી ગણો અને પ્રયાસ કરો! 💪',
+      zero_empty: 'શૂન્ય એટલે કંઈ નહીં! (Zero = Empty!)',
+      lock_title: 'રમતો ખોલવા માટે ૧૦૦ પોઈન્ટ મેળવો!',
+      lock_tip_quiz: '🎈 ફોડો / 🍎 ગણો / ➕ ગણિત / ✏️ લખો = +10 ⭐',
+      lock_tip_learn: '🎨 શીખો કાર્ડ = +2 ⭐',
+      go_learn: '🎨 શીખો',
+      go_quiz: '🎈 ફોડો (+10 ⭐)',
+      go_math: '➕ ગણિત (+10 ⭐)',
+      game_snake: '🐍 સાપ-સીડી',
+      game_ludo: '🎲 લુડો',
+      game_ttt: '❌⭕ ચોકડી-મીંડું',
+      p_2p: '👥 2 પ્લેયર',
+      p_4p: '👥 4 પ્લેયર',
+      btn_roll: 'પાસો ફેંકો',
+      btn_new_game: '🔄 નવી રમત'
+    },
+    en: {
+      brand_title: 'Kids Learn & Play',
+      brand_subtitle: 'Learn Gujarati, ABCD, 123 & Games!',
+      font_label: 'Font:',
+      font_sans: 'Clean',
+      font_serif: 'Book',
+      font_playful: 'Playful',
+      tab_learn: 'Learn',
+      tab_trace: 'Trace',
+      tab_quiz: 'Pop Quiz',
+      tab_count: 'Count',
+      tab_math: 'Math',
+      tab_games: 'Games',
+      cat_numbers: '123 Gujarati',
+      cat_vowels: 'Gujarati Vowels',
+      cat_consonants: 'Gujarati Letters',
+      cat_engNumbers: '123 English',
+      cat_abcd: 'ABC • ABCD',
+      cat_colors: '🎨 Colors',
+      cat_animals: '🦁 Animals',
+      cat_birds: '🦚 Birds',
+      cat_daily: '🏠 Daily Life',
+      menu_open: '☰ Topics ▾',
+      menu_close: '✕ Close ▴',
+      btn_listen: '🔊 Listen',
+      btn_speak: '🔊 Speak',
+      btn_trace: '✏️ Trace',
+      btn_prev: '⬅️ Prev',
+      btn_next: 'Next ➡️',
+      btn_clear: '🧹 Clear',
+      btn_done: '⭐ Done!',
+      trace_crayon: 'Pick a Crayon:',
+      trace_hint: 'Trace the character with finger or mouse!',
+      quiz_instruction: 'Find & tap the match!',
+      count_instruction: 'How many? Count & pick the number!',
+      math_add: '➕ Add',
+      math_sub: '➖ Subtract',
+      math_mix: '🎲 Mix',
+      math_instruction: 'Count and pick the answer!',
+      awesome: 'Awesome! 🎉 +10 ⭐',
+      try_again: 'Try again! 💪',
+      count_try_again: 'Count & try again! 👆',
+      math_try_again: 'Count again & retry! 💪',
+      zero_empty: 'Zero means nothing! (Empty!)',
+      lock_title: 'Earn 100 Points to Unlock Games!',
+      lock_tip_quiz: '🎈 Pop Quiz / 🍎 Count / ➕ Math / ✏️ Trace = +10 ⭐',
+      lock_tip_learn: '🎨 Learn Cards = +2 ⭐',
+      go_learn: '🎨 Learn',
+      go_quiz: '🎈 Pop Quiz (+10 ⭐)',
+      go_math: '➕ Math (+10 ⭐)',
+      game_snake: '🐍 Snakes & Ladders',
+      game_ludo: '🎲 Mini Ludo',
+      game_ttt: '❌⭕ Tic-Tac-Toe',
+      p_2p: '👥 2 Players',
+      p_4p: '👥 4 Players',
+      btn_roll: 'Roll Dice',
+      btn_new_game: '🔄 New Game'
+    }
+  };
 
   const state = {
     mode: 'learn',
     category: 'numbers',
     font: 'playful',
+    appLang: 'gu',
     stars: 0,
+    exploredLearnKeys: new Set(),
     soundEnabled: true,
     modalIndex: 0,
     traceIndex: 0,
@@ -39,7 +161,15 @@
 
   // DOM Elements
   const starCountEl = document.getElementById('star-count');
+  const starGoalLabelEl = document.getElementById('star-goal-label');
   const starJarEl = document.querySelector('.star-jar');
+  const gamesTabIconEl = document.getElementById('games-tab-icon');
+  const gamesLockScreenEl = document.getElementById('games-lock-screen');
+  const gamesUnlockedPanelEl = document.getElementById('games-unlocked-panel');
+  const lockTitleEl = document.getElementById('lock-title');
+  const lockSubtitleEl = document.getElementById('lock-subtitle');
+  const lockProgressFillEl = document.getElementById('lock-progress-fill');
+  const lockProgressLabelEl = document.getElementById('lock-progress-label');
   const soundToggleBtn = document.getElementById('sound-toggle');
   const categoryBarEl = document.getElementById('category-bar');
   const catMenuToggleBtn = document.getElementById('cat-menu-toggle');
@@ -212,7 +342,11 @@
     if (!hasNativeTts() && !('speechSynthesis' in window)) return;
 
     if (item.kind === 'color' || item.kind === 'picture') {
-      speakText(item.guName, true, `${item.enName}. ${item.roman}`);
+      if (state.appLang === 'en') {
+        speakText(item.enName, false, item.enName);
+      } else {
+        speakText(item.guName, true, `${item.enName}. ${item.roman}`);
+      }
       return;
     }
 
@@ -229,7 +363,42 @@
     speakText(guText, true, fallbackText);
   }
 
-  // Stars & Confetti
+  // Stars, Education Points & 100-Point Games Unlock
+  function isGamesUnlocked() {
+    return state.stars >= GAMES_UNLOCK_POINTS;
+  }
+
+  function updateGamesLockState() {
+    const unlocked = isGamesUnlocked();
+    const pct = Math.min(100, Math.round((state.stars / GAMES_UNLOCK_POINTS) * 100));
+    const remaining = Math.max(0, GAMES_UNLOCK_POINTS - state.stars);
+
+    if (starGoalLabelEl) {
+      starGoalLabelEl.hidden = unlocked;
+    }
+    if (gamesTabIconEl) {
+      gamesTabIconEl.textContent = unlocked ? '🎲' : '🔒';
+    }
+    if (gamesLockScreenEl) {
+      gamesLockScreenEl.hidden = unlocked;
+    }
+    if (gamesUnlockedPanelEl) {
+      gamesUnlockedPanelEl.hidden = !unlocked;
+    }
+    if (lockProgressFillEl) {
+      lockProgressFillEl.style.width = `${pct}%`;
+    }
+    if (lockProgressLabelEl) {
+      lockProgressLabelEl.textContent = `${Math.min(state.stars, GAMES_UNLOCK_POINTS)} / ${GAMES_UNLOCK_POINTS} ⭐`;
+    }
+    if (lockSubtitleEl) {
+      lockSubtitleEl.textContent =
+        state.appLang === 'en'
+          ? `Play Learn, Trace, Pop Quiz, Count, or Math to earn ${remaining} more points and unlock Snakes & Ladders, Ludo, and Tic-Tac-Toe!`
+          : `સાપ-સીડી, લુડો અને ચોકડી-મીંડું ખોલવા માટે શીખો, લખો, ફોડો, ગણો કે ગણિતમાંથી વધુ ${remaining} ⭐ પોઈન્ટ મેળવો!`;
+    }
+  }
+
   function loadStars() {
     try {
       const saved = localStorage.getItem('gujarati_kids_stars');
@@ -238,9 +407,11 @@
       state.stars = 0;
     }
     starCountEl.textContent = state.stars;
+    updateGamesLockState();
   }
 
   function addStars(amount = 1) {
+    const wasLocked = !isGamesUnlocked();
     state.stars += amount;
     starCountEl.textContent = state.stars;
     starJarEl.classList.remove('pop');
@@ -250,6 +421,74 @@
       localStorage.setItem('gujarati_kids_stars', String(state.stars));
     } catch (_) {
       // Ignore storage errors
+    }
+    updateGamesLockState();
+
+    if (wasLocked && isGamesUnlocked()) {
+      playSuccessMelody();
+      launchConfetti(90);
+      speakText(
+        state.appLang === 'en' ? 'Hooray! 100 points! Games are unlocked!' : 'વાહ! ૧૦૦ પોઈન્ટ પૂરા! બધી રમતો ખુલી ગઈ!',
+        state.appLang === 'gu',
+        'Hooray! 100 points! Games unlocked!'
+      );
+      if (state.mode === 'games' && window.KIDS_GAMES) {
+        window.KIDS_GAMES.onEnterGamesMode();
+      }
+    }
+  }
+
+  function t(key) {
+    return (I18N[state.appLang] && I18N[state.appLang][key]) || I18N.gu[key] || key;
+  }
+
+  function setAppLang(lang) {
+    state.appLang = lang === 'en' ? 'en' : 'gu';
+    document.documentElement.lang = state.appLang;
+    try {
+      localStorage.setItem('gujarati_kids_lang', state.appLang);
+    } catch (_) {}
+
+    document.querySelectorAll('[data-app-lang]').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.appLang === state.appLang);
+    });
+
+    const brandTitle = document.getElementById('brand-title');
+    const brandSub = document.getElementById('brand-subtitle');
+    const fontLbl = document.getElementById('font-label');
+    if (brandTitle) brandTitle.textContent = t('brand_title');
+    if (brandSub) brandSub.textContent = t('brand_subtitle');
+    if (fontLbl) fontLbl.textContent = t('font_label');
+
+    document.querySelectorAll('[data-i18n]').forEach((el) => {
+      const k = el.getAttribute('data-i18n');
+      el.textContent = t(k);
+    });
+
+    document.querySelectorAll('.font-switcher [data-font]').forEach((btn) => {
+      btn.textContent = t(`font_${btn.dataset.font}`);
+    });
+    document.querySelectorAll('[data-modal-font]').forEach((btn) => {
+      btn.textContent = t(`font_${btn.dataset.modalFont}`);
+    });
+    document.querySelectorAll('.cat-btn').forEach((btn) => {
+      btn.textContent = t(`cat_${btn.dataset.category}`);
+      if (btn.dataset.category === state.category && catCurrentLabelEl) {
+        catCurrentLabelEl.textContent = btn.textContent;
+      }
+    });
+
+    const badge = catMenuToggleBtn && catMenuToggleBtn.querySelector('.cat-toggle-badge');
+    if (badge) {
+      const isOpen = catPillsWrapEl && catPillsWrapEl.classList.contains('open');
+      badge.textContent = isOpen ? t('menu_close') : t('menu_open');
+    }
+
+    if (lockTitleEl) lockTitleEl.textContent = t('lock_title');
+    updateGamesLockState();
+
+    if (window.KIDS_GAMES && window.KIDS_GAMES.onLanguageChange) {
+      window.KIDS_GAMES.onLanguageChange();
     }
   }
 
@@ -370,7 +609,7 @@
     catPillsWrapEl.classList.toggle('open', isOpen);
     catMenuToggleBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
     const badge = catMenuToggleBtn.querySelector('.cat-toggle-badge');
-    if (badge) badge.textContent = isOpen ? '✕ બંધ કરો ▴' : '☰ બદલો ▾';
+    if (badge) badge.textContent = isOpen ? t('menu_close') : t('menu_open');
   }
 
   // Mode & Category Switching
@@ -402,7 +641,12 @@
     if (mode === 'quiz') startQuizRound();
     if (mode === 'count') startCountRound();
     if (mode === 'math') startMathRound();
-    if (mode === 'games' && window.KIDS_GAMES) window.KIDS_GAMES.onEnterGamesMode();
+    if (mode === 'games') {
+      updateGamesLockState();
+      if (isGamesUnlocked() && window.KIDS_GAMES) {
+        window.KIDS_GAMES.onEnterGamesMode();
+      }
+    }
   }
 
   function setCategory(category) {
@@ -523,18 +767,25 @@
 
     modalBackdrop.hidden = false;
     speakItem(item, true);
+
+    const learnKey = `${state.category}:${item.char}`;
+    if (!state.exploredLearnKeys.has(learnKey)) {
+      state.exploredLearnKeys.add(learnKey);
+      addStars(2);
+    }
   }
 
   function renderModalCountingDots(item) {
     if (item.value === 0) {
       modalCountDotsEl.hidden = false;
-      modalCountDotsEl.innerHTML = '<span style="color:#6c757d;font-weight:600;">શૂન્ય એટલે કંઈ નહીં! (Zero = Empty!)</span>';
+      modalCountDotsEl.innerHTML = `<span style="color:#6c757d;font-weight:600;">${t('zero_empty')}</span>`;
       return;
     }
 
     modalCountDotsEl.hidden = false;
     modalCountDotsEl.innerHTML = '';
     let tappedCount = 0;
+    let dotsRewarded = false;
 
     for (let i = 0; i < item.value; i++) {
       const dotBtn = document.createElement('button');
@@ -551,6 +802,10 @@
           dotBtn.textContent = `${item.emoji} ${countLabel}`;
           if (tappedCount === item.value) {
             playSuccessMelody();
+            if (!dotsRewarded) {
+              dotsRewarded = true;
+              addStars(3);
+            }
           }
         }
       });
@@ -740,7 +995,7 @@
   function celebrateTraceComplete() {
     playSuccessMelody();
     launchConfetti(60);
-    addStars(1);
+    addStars(10);
     const items = getActiveItems();
     speakItem(items[state.traceIndex], false);
   }
@@ -836,10 +1091,10 @@
       state.quizLocked = true;
       btn.classList.add('correct');
       quizFeedbackEl.classList.remove('oops');
-      quizFeedbackEl.textContent = 'શાબાશ! 🎉 Awesome!';
+      quizFeedbackEl.textContent = t('awesome');
       playSuccessMelody();
       launchConfetti(50);
-      addStars(1);
+      addStars(10);
       setTimeout(() => {
         if (state.mode === 'quiz') startQuizRound();
       }, 1250);
@@ -848,7 +1103,7 @@
       void btn.offsetWidth;
       btn.classList.add('wiggle');
       quizFeedbackEl.classList.add('oops');
-      quizFeedbackEl.textContent = 'ફરી પ્રયાસ કરો! 💪 Try again!';
+      quizFeedbackEl.textContent = t('try_again');
       playBoopSound();
     }
   }
@@ -910,11 +1165,11 @@
       countFeedbackEl.classList.remove('oops');
       countFeedbackEl.textContent =
         state.countLang === 'en'
-          ? `Awesome! ${state.countTarget.char} (${state.countTarget.enName}) 🌟`
-          : `સાચું! ${state.countTarget.char} (${state.countTarget.guName}) 🌟`;
+          ? `Awesome! ${state.countTarget.char} (${state.countTarget.enName}) +10 ⭐`
+          : `સાચું! ${state.countTarget.char} (${state.countTarget.guName}) +10 ⭐`;
       playSuccessMelody();
       launchConfetti(55);
-      addStars(1);
+      addStars(10);
       speakItem(state.countTarget, true);
       setTimeout(() => {
         if (state.mode === 'count') startCountRound();
@@ -924,7 +1179,7 @@
       void btn.offsetWidth;
       btn.classList.add('wiggle');
       countFeedbackEl.classList.add('oops');
-      countFeedbackEl.textContent = 'ગણો અને ફરી પ્રયાસ કરો! 👆 Count & try again!';
+      countFeedbackEl.textContent = t('count_try_again');
       playBoopSound();
     }
   }
@@ -1034,10 +1289,13 @@
       const sym = op === 'add' ? '+' : '−';
       mathEquationEl.textContent = `${formatMathDigit(a)} ${sym} ${formatMathDigit(b)} = ${formatMathDigit(ans)}`;
       mathFeedbackEl.classList.remove('oops');
-      mathFeedbackEl.textContent = `શાબાશ! 🎉 ${formatMathDigit(ans)} સાચો જવાબ!`;
+      mathFeedbackEl.textContent =
+        state.appLang === 'en'
+          ? `Awesome! 🎉 ${formatMathDigit(ans)} is right! +10 ⭐`
+          : `શાબાશ! 🎉 ${formatMathDigit(ans)} સાચો જવાબ! +10 ⭐`;
       playSuccessMelody();
       launchConfetti(55);
-      addStars(1);
+      addStars(10);
       setTimeout(() => {
         if (state.mode === 'math') startMathRound();
       }, 1350);
@@ -1046,12 +1304,26 @@
       void btn.offsetWidth;
       btn.classList.add('wiggle');
       mathFeedbackEl.classList.add('oops');
-      mathFeedbackEl.textContent = 'ફરી ગણો અને પ્રયાસ કરો! 💪 Try again!';
+      mathFeedbackEl.textContent = t('math_try_again');
       playBoopSound();
     }
   }
 
   // Event Listeners Wiring
+  document.querySelectorAll('[data-app-lang]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      playPopSound();
+      setAppLang(btn.dataset.appLang);
+    });
+  });
+
+  document.querySelectorAll('[data-goto-mode]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      playPopSound();
+      setMode(btn.dataset.gotoMode);
+    });
+  });
+
   document.querySelectorAll('.font-switcher .pill-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
       setGlobalFont(btn.dataset.font);
@@ -1211,13 +1483,21 @@
     playCountNote,
     launchConfetti,
     addStars,
-    speakText
+    speakText,
+    getAppLang: () => state.appLang
   };
 
   // Initialize App
+  let savedLang = 'gu';
+  try {
+    const l = localStorage.getItem('gujarati_kids_lang');
+    if (l === 'en' || l === 'gu') savedLang = l;
+  } catch (_) {}
+
   loadStars();
   initCrayonPalette();
   setGlobalFont('playful');
+  setAppLang(savedLang);
   setMode('learn');
 
   if (document.fonts && document.fonts.ready) {
