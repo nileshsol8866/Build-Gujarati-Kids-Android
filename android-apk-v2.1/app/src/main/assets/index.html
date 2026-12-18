@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#9b5de5" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="ગુજરાતી રમત" />
+  <title>ગુજરાતી રમત • Learn Gujarati, ABCD &amp; 123</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="apple-touch-icon" href="icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Baloo+Bhai+2:wght@500;700;800&family=Fredoka:wght@400;600;700&family=Noto+Sans+Gujarati:wght@500;700;800&family=Noto+Serif+Gujarati:wght@500;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="font-playful-guj">
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="top-bar">
+      <div class="brand">
+        <span class="brand-mascot" aria-hidden="true">🪁</span>
+        <div class="brand-text">
+          <h1 id="brand-title">ગુજરાતી રમત</h1>
+          <p id="brand-subtitle">ગુજરાતી, ABCD, 123 અને રમતો શીખો!</p>
+        </div>
+      </div>
+
+      <div class="top-controls">
+        <div class="lang-switcher" role="group" aria-label="App Language">
+          <button type="button" class="pill-btn active" data-app-lang="gu" title="Gujarati Language">ગુ</button>
+          <button type="button" class="pill-btn" data-app-lang="en" title="English Language">EN</button>
+        </div>
+
+        <div class="font-switcher" role="group" aria-label="Choose Font Style">
+          <span id="font-label" class="control-label">ફોન્ટ:</span>
+          <button type="button" class="pill-btn" data-font="sans" title="Clean Sans Font">સરળ</button>
+          <button type="button" class="pill-btn" data-font="serif" title="Book Serif Font">પુસ્તક</button>
+          <button type="button" class="pill-btn active" data-font="playful" title="Playful Rounded Font">રમતિયાળ</button>
+        </div>
+
+        <div class="star-jar" title="Education Points (100 unlocks Games)">
+          <span class="star-icon" aria-hidden="true">⭐</span>
+          <span id="star-count">0</span><span id="star-goal-label" class="star-goal">/100</span>
+        </div>
+
+        <button type="button" id="sound-toggle" class="icon-btn" aria-label="Toggle Sound" title="Sound On/Off">
+          🔊
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Mode Navigation -->
+    <nav class="mode-nav" aria-label="Game Modes">
+      <button type="button" class="mode-btn active" data-mode="learn">
+        <span class="mode-emoji">🎨</span>
+        <span class="mode-title"><span class="mode-gu" data-i18n="tab_learn">શીખો</span></span>
+      </button>
+      <button type="button" class="mode-btn" data-mode="trace">
+        <span class="mode-emoji">✏️</span>
+        <span class="mode-title"><span class="mode-gu" data-i18n="tab_trace">લખો</span></span>
+      </button>
+      <button type="button" class="mode-btn" data-mode="read">
+        <span class="mode-emoji">📖</span>
+        <span class="mode-title"><span class="mode-gu" data-i18n="tab_read">વાંચો</span></span>
+      </button>
+      <button type="button" class="mode-btn" data-mode="quiz">
+        <span class="mode-emoji">🎈</span>
+        <span class="mode-title"><span class="mode-gu" data-i18n="tab_quiz">ફોડો</span></span>
+      </button>
+      <button type="button" class="mode-btn" data-mode="count">
+        <span class="mode-emoji">🍎</span>
+        <span class="mode-title"><span class="mode-gu" data-i18n="tab_count">ગણો</span></span>
+      </button>
+      <button type="button" class="mode-btn" data-mode="math">
+        <span class="mode-emoji">➕</span>
+        <span class="mode-title"><span class="mode-gu" data-i18n="tab_math">ગણિત</span></span>
+      </button>
+      <button type="button" class="mode-btn" data-mode="games">
+        <span id="games-tab-icon" class="mode-emoji">🔒</span>
+        <span class="mode-title"><span class="mode-gu" data-i18n="tab_games">રમતો</span></span>
+      </button>
+    </nav>
+
+    <!-- Category Option Menu (collapsible menu on mobile, pills on desktop) -->
+    <div id="category-bar" class="category-bar" role="group" aria-label="Learning Category">
+      <button type="button" id="cat-menu-toggle" class="cat-menu-toggle" aria-expanded="false" aria-controls="cat-pills-wrap">
+        <span id="cat-current-label">૧૨૩ અંક • Gujarati 123</span>
+        <span class="cat-toggle-badge">☰ બદલો ▾</span>
+      </button>
+      <div id="cat-pills-wrap" class="cat-pills-wrap">
+        <button type="button" class="cat-btn active" data-category="numbers">૧૨૩ અંક • Gujarati 123</button>
+        <button type="button" class="cat-btn" data-category="vowels">અઆઇ સ્વર • Vowels</button>
+        <button type="button" class="cat-btn" data-category="consonants">કખગ કક્કો • Letters</button>
+        <button type="button" class="cat-btn eng" data-category="engNumbers">123 • English</button>
+        <button type="button" class="cat-btn eng" data-category="abcd">ABC • ABCD</button>
+        <button type="button" class="cat-btn fun" data-category="colors">🎨 રંગો • Colors</button>
+        <button type="button" class="cat-btn fun" data-category="animals">🦁 પ્રાણીઓ • Animals</button>
+        <button type="button" class="cat-btn fun" data-category="birds">🦚 પક્ષીઓ • Birds</button>
+        <button type="button" class="cat-btn fun" data-category="daily">🏠 વસ્તુઓ • Daily</button>
+      </div>
+    </div>
+
+    <!-- Main Stage -->
+    <main class="stage">
+      <!-- MODE 1: LEARN / EXPLORE -->
+      <section id="view-learn" class="mode-view active" aria-labelledby="learn-heading">
+        <h2 id="learn-heading" class="sr-only">Explore Gujarati Letters and Numbers</h2>
+        <div id="card-grid" class="card-grid"></div>
+      </section>
+
+      <!-- MODE 2: TRACE & DRAW -->
+      <section id="view-trace" class="mode-view" aria-labelledby="trace-heading">
+        <h2 id="trace-heading" class="sr-only">Trace Gujarati Characters</h2>
+        <div class="trace-layout">
+          <div class="trace-sidebar">
+            <div class="trace-prompt-card">
+              <div class="trace-info-top">
+                <span id="trace-emoji" class="trace-emoji">🍎</span>
+                <div>
+                  <div id="trace-roman" class="trace-roman">Ek (1)</div>
+                  <div id="trace-word" class="trace-word">એક</div>
+                </div>
+              </div>
+              <button type="button" id="trace-speak-btn" class="action-btn secondary" data-i18n="btn_listen">
+                🔊 સાંભળો
+              </button>
+            </div>
+
+            <div class="crayon-box">
+              <span class="crayon-label" data-i18n="trace_crayon">રંગ પસંદ કરો:</span>
+              <div id="crayon-palette" class="crayon-palette"></div>
+            </div>
+
+            <div class="trace-nav-btns">
+              <button type="button" id="trace-prev" class="action-btn soft" data-i18n="btn_prev">⬅️ પાછળ</button>
+              <button type="button" id="trace-next" class="action-btn primary" data-i18n="btn_next">આગળ ➡️</button>
+            </div>
+          </div>
+
+          <div class="trace-board-wrap">
+            <div class="trace-board-header">
+              <span class="trace-hint" data-i18n="trace_hint">આંગળી કે માઉસથી અક્ષર પર ચલાવો!</span>
+              <div class="trace-progress-pill">
+                <span id="trace-progress-text">0%</span>
+              </div>
+            </div>
+            <div class="canvas-stage">
+              <canvas id="trace-guide-canvas" width="440" height="440" aria-hidden="true"></canvas>
+              <canvas id="trace-draw-canvas" width="440" height="440" aria-label="Drawing canvas for tracing"></canvas>
+            </div>
+            <div class="trace-board-actions">
+              <button type="button" id="trace-clear" class="action-btn soft" data-i18n="btn_clear">🧹 સાફ કરો</button>
+              <button type="button" id="trace-done" class="action-btn success" data-i18n="btn_done">⭐ થઈ ગયું!</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- MODE 3: FIND & POP QUIZ -->
+      <section id="view-quiz" class="mode-view" aria-labelledby="quiz-heading">
+        <h2 id="quiz-heading" class="sr-only">Find and Pop Gujarati Character</h2>
+        <div class="quiz-panel">
+          <div class="quiz-prompt-box">
+            <p class="quiz-instruction" data-i18n="quiz_instruction">આ ઓળખો અને ટચ કરો!</p>
+            <div class="quiz-target-display">
+              <span id="quiz-target-emoji" class="quiz-emoji">🪷</span>
+              <div class="quiz-target-text">
+                <span id="quiz-target-hint" class="quiz-hint-main">Kamal</span>
+                <span id="quiz-target-sub" class="quiz-hint-sub">કમળ • Lotus</span>
+              </div>
+              <button type="button" id="quiz-speak-btn" class="icon-btn large" title="Listen Again">🔊</button>
+            </div>
+          </div>
+
+          <div id="quiz-options" class="bubble-grid"></div>
+          <div id="quiz-feedback" class="feedback-banner" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <!-- MODE 4: COUNT & MATCH -->
+      <section id="view-count" class="mode-view" aria-labelledby="count-heading">
+        <h2 id="count-heading" class="sr-only">Count Objects and Pick Gujarati Number</h2>
+        <div class="quiz-panel">
+          <div class="count-lang-bar" role="group" aria-label="Counting Number Language">
+            <button type="button" class="pill-btn active" data-count-lang="gu">૧૨૩ ગુજરાતી</button>
+            <button type="button" class="pill-btn" data-count-lang="en">123 English</button>
+          </div>
+          <div class="quiz-prompt-box">
+            <p class="quiz-instruction" data-i18n="count_instruction">કેટલા છે? ગણો અને સાચો અંક પસંદ કરો!</p>
+            <div id="count-items-tray" class="count-items-tray"></div>
+          </div>
+
+          <div id="count-options" class="bubble-grid count-grid"></div>
+          <div id="count-feedback" class="feedback-banner" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <!-- MODE 5: ADDITION & SUBTRACTION (MATH) -->
+      <section id="view-math" class="mode-view" aria-labelledby="math-heading">
+        <h2 id="math-heading" class="sr-only">Addition and Subtraction Game</h2>
+        <div class="quiz-panel">
+          <div class="math-controls-row">
+            <div class="count-lang-bar" role="group" aria-label="Math Operation">
+              <button type="button" class="pill-btn active" data-math-op="add" data-i18n="math_add">➕ સરવાળા</button>
+              <button type="button" class="pill-btn" data-math-op="sub" data-i18n="math_sub">➖ બાદબાકી</button>
+              <button type="button" class="pill-btn" data-math-op="mix" data-i18n="math_mix">🎲 મિક્સ</button>
+            </div>
+            <div class="count-lang-bar" role="group" aria-label="Math Number Style">
+              <button type="button" class="pill-btn active" data-math-lang="gu">૧૨૩ ગુજરાતી</button>
+              <button type="button" class="pill-btn" data-math-lang="en">123 English</button>
+            </div>
+          </div>
+
+          <div class="quiz-prompt-box">
+            <p id="math-instruction" class="quiz-instruction" data-i18n="math_instruction">ગણો અને જવાબ પસંદ કરો!</p>
+            <div id="math-visual" class="math-visual-box"></div>
+            <div class="math-equation-row">
+              <span id="math-equation" class="math-equation-text">૨ + ૩ = ?</span>
+              <button type="button" id="math-speak-btn" class="icon-btn large" title="Listen">🔊</button>
+            </div>
+          </div>
+
+          <div id="math-options" class="bubble-grid count-grid"></div>
+          <div id="math-feedback" class="feedback-banner" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <!-- MODE 7: READ & SPEAK GUJARATI (WORDS, SENTENCES, PARAGRAPHS) -->
+      <section id="view-read" class="mode-view" aria-labelledby="read-heading">
+        <h2 id="read-heading" class="sr-only">Learn Gujarati Words, Sentences, Paragraphs and Speaking</h2>
+        <div class="quiz-panel">
+          <div class="math-controls-row">
+            <div class="count-lang-bar" role="group" aria-label="Reading Level">
+              <button type="button" class="pill-btn active" data-read-sub="words" data-i18n="read_words">🔤 સરળ શબ્દો</button>
+              <button type="button" class="pill-btn" data-read-sub="sentences" data-i18n="read_sentences">💬 વાક્યો</button>
+              <button type="button" class="pill-btn" data-read-sub="paragraphs" data-i18n="read_paragraphs">📜 મોટા ફકરા</button>
+            </div>
+            <div class="count-lang-bar" role="group" aria-label="Voice Speed">
+              <button type="button" class="pill-btn active" data-read-speed="normal" data-i18n="speed_normal">🐇 સામાન્ય</button>
+              <button type="button" class="pill-btn" data-read-speed="slow" data-i18n="speed_slow">🐢 ધીમે</button>
+            </div>
+          </div>
+
+          <div id="read-feedback" class="feedback-banner" aria-live="polite"></div>
+
+          <div id="subread-words" class="subread-view active">
+            <div id="read-words-grid" class="words-grid"></div>
+          </div>
+
+          <div id="subread-sentences" class="subread-view">
+            <div id="read-sentence-card" class="reading-stage-card"></div>
+          </div>
+
+          <div id="subread-paragraphs" class="subread-view">
+            <div id="read-paragraph-card" class="reading-stage-card"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- MODE 6: MINI BOARD GAMES (LOCKED UNTIL 100 POINTS) -->
+      <section id="view-games" class="mode-view" aria-labelledby="games-heading">
+        <h2 id="games-heading" class="sr-only">Snakes and Ladders, Ludo, and Tic-Tac-Toe</h2>
+
+        <div id="games-lock-screen" class="quiz-panel lock-panel">
+          <div class="lock-icon-badge" aria-hidden="true">🔒🎮</div>
+          <h3 id="lock-title" class="lock-title">રમતો ખોલવા માટે ૧૦૦ પોઈન્ટ મેળવો!</h3>
+          <p id="lock-subtitle" class="lock-subtitle">શીખો, લખો, ફોડો, ગણો કે ગણિતમાંથી ૧૦૦ ⭐ પોઈન્ટ પૂરા કરો એટલે સાપ-સીડી, લુડો અને Tic-Tac ખુલી જશે!</p>
+
+          <div class="lock-progress-wrap">
+            <div class="lock-progress-bar">
+              <div id="lock-progress-fill" class="lock-progress-fill" style="width: 0%"></div>
+            </div>
+            <div id="lock-progress-label" class="lock-progress-label">0 / 100 ⭐</div>
+          </div>
+
+          <div class="lock-earn-tips">
+            <span data-i18n="lock_tip_quiz">🎈 ફોડો / 🍎 ગણો / ➕ ગણિત / ✏️ લખો = +10 ⭐</span>
+            <span data-i18n="lock_tip_learn">🎨 શીખો કાર્ડ = +2 ⭐</span>
+          </div>
+
+          <div class="lock-shortcuts">
+            <button type="button" class="action-btn secondary" data-goto-mode="learn" data-i18n="go_learn">🎨 શીખો</button>
+            <button type="button" class="action-btn primary" data-goto-mode="quiz" data-i18n="go_quiz">🎈 ફોડો (+10 ⭐)</button>
+            <button type="button" class="action-btn success" data-goto-mode="math" data-i18n="go_math">➕ ગણિત (+10 ⭐)</button>
+          </div>
+        </div>
+
+        <div id="games-unlocked-panel" class="quiz-panel games-panel" hidden>
+          <div class="math-controls-row">
+            <div class="count-lang-bar" role="group" aria-label="Choose Board Game">
+              <button type="button" class="pill-btn active" data-board-game="snake" data-i18n="game_snake">🐍 સાપ-સીડી</button>
+              <button type="button" class="pill-btn" data-board-game="ludo" data-i18n="game_ludo">🎲 લુડો</button>
+              <button type="button" class="pill-btn" data-board-game="tictactoe" data-i18n="game_ttt">❌⭕ ચોકડી-મીંડું</button>
+            </div>
+            <div class="count-lang-bar" role="group" aria-label="Choose Players">
+              <button type="button" class="pill-btn active" data-game-players="bot2">🤖 1 vs 1</button>
+              <button type="button" class="pill-btn" data-game-players="2p" data-i18n="p_2p">👥 2 પ્લેયર</button>
+              <button type="button" class="pill-btn" data-game-players="bot4">🤖 1 vs 3</button>
+              <button type="button" class="pill-btn" data-game-players="4p" data-i18n="p_4p">👥 4 પ્લેયર</button>
+            </div>
+          </div>
+
+          <!-- Sub-view A: Snakes & Ladders -->
+          <div id="subgame-snake" class="subgame-view active">
+            <div class="board-hud">
+              <div id="snake-turn-pill" class="turn-pill red">🔴 તમારો વારો</div>
+              <div class="dice-control-group">
+                <div id="snake-dice-stage" class="dice-stage" title="Tap Dice to Roll">
+                  <div id="snake-dice-cube" class="dice-cube"></div>
+                </div>
+                <button type="button" id="snake-roll-btn" class="action-btn primary dice-roll-btn" data-i18n="btn_roll">
+                  પાસો ફેંકો
+                </button>
+              </div>
+              <button type="button" id="snake-reset-btn" class="action-btn soft" data-i18n="btn_new_game">🔄 નવી રમત</button>
+            </div>
+            <div id="snake-status" class="game-status-msg">રમત શરૂ કરવા પાસો ફેંકો!</div>
+            <div class="snake-board-wrap">
+              <div id="snake-grid" class="snake-grid"></div>
+              <svg id="snake-svg" class="snake-svg" viewBox="0 0 600 600" aria-hidden="true"></svg>
+            </div>
+          </div>
+
+          <!-- Sub-view B: Mini Ludo -->
+          <div id="subgame-ludo" class="subgame-view">
+            <div class="board-hud">
+              <div id="ludo-turn-pill" class="turn-pill red">🔴 તમારો વારો</div>
+              <div class="dice-control-group">
+                <div id="ludo-dice-stage" class="dice-stage" title="Tap Dice to Roll">
+                  <div id="ludo-dice-cube" class="dice-cube"></div>
+                </div>
+                <button type="button" id="ludo-roll-btn" class="action-btn primary dice-roll-btn" data-i18n="btn_roll">
+                  પાસો ફેંકો
+                </button>
+              </div>
+              <button type="button" id="ludo-reset-btn" class="action-btn soft" data-i18n="btn_new_game">🔄 નવી રમત</button>
+            </div>
+            <div id="ludo-status" class="game-status-msg">૧ કે ૬ આવે એટલે ગોટી બહાર નીકળશે!</div>
+            <div id="ludo-board" class="ludo-board"></div>
+          </div>
+
+          <!-- Sub-view C: Tic-Tac-Toe -->
+          <div id="subgame-tictactoe" class="subgame-view">
+            <div class="board-hud">
+              <div id="ttt-turn-pill" class="turn-pill red">❌ તમારો વારો</div>
+              <button type="button" id="ttt-reset-btn" class="action-btn soft" data-i18n="btn_new_game">🔄 નવી રમત</button>
+            </div>
+            <div class="ttt-score-bar">
+              <span class="ttt-score-chip x">❌ <strong id="ttt-score-x">0</strong></span>
+              <span class="ttt-score-chip draw">🤝 <strong id="ttt-score-draw">0</strong></span>
+              <span class="ttt-score-chip o">⭕ <strong id="ttt-score-o">0</strong></span>
+            </div>
+            <div id="ttt-status" class="game-status-msg">ખાનામાં ટચ કરીને ❌ મૂકો!</div>
+            <div id="ttt-board" class="ttt-board" role="grid" aria-label="Tic Tac Toe Board"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Spotlight Modal for Learn Mode -->
+  <div id="spotlight-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="modal-char">
+    <div class="modal-card">
+      <button type="button" id="modal-close" class="modal-close" aria-label="Close">✕</button>
+
+      <div class="modal-font-pills" role="group" aria-label="Compare Fonts">
+        <button type="button" class="pill-btn small" data-modal-font="sans">સરળ (Clean)</button>
+        <button type="button" class="pill-btn small" data-modal-font="serif">પુસ્તક (Book)</button>
+        <button type="button" class="pill-btn small active" data-modal-font="playful">રમતિયાળ (Playful)</button>
+      </div>
+
+      <div id="modal-char" class="modal-big-char">ક</div>
+
+      <div class="modal-details">
+        <div id="modal-emoji" class="modal-emoji">🪷</div>
+        <div id="modal-gu-word" class="modal-gu-word">કમળ</div>
+        <div id="modal-roman-word" class="modal-roman-word">Ka • Kamal (Lotus)</div>
+      </div>
+
+      <!-- Interactive counting dots for numbers -->
+      <div id="modal-count-dots" class="modal-count-dots" hidden></div>
+
+      <div class="modal-actions">
+        <button type="button" id="modal-prev" class="action-btn soft">⬅️</button>
+        <button type="button" id="modal-speak" class="action-btn primary" data-i18n="btn_speak">🔊 સાંભળો</button>
+        <button type="button" id="modal-trace-go" class="action-btn success" data-i18n="btn_trace">✏️ લખો</button>
+        <button type="button" id="modal-next" class="action-btn soft">➡️</button>
+      </div>
+    </div>
+  </div>
+
+  <script defer src="data.js"></script>
+  <script defer src="reading.js"></script>
+  <script defer src="games.js"></script>
+  <script defer src="app.js"></script>
+  <script>
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('sw.js').catch(function () {});
+      });
+    }
+  </script>
+</body>
+</html>
